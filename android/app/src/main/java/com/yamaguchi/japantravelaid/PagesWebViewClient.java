@@ -7,6 +7,7 @@ import android.webkit.WebView;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeWebViewClient;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Capacitor は拡張子のないパスをすべて最初の index.html で返す（1画面アプリ向け）。
@@ -15,10 +16,19 @@ import java.util.Map;
 public class PagesWebViewClient extends BridgeWebViewClient {
 
     private final Bridge bridge;
+    private final Consumer<Uri> onPageChanged;
 
-    public PagesWebViewClient(Bridge bridge) {
+    public PagesWebViewClient(Bridge bridge, Consumer<Uri> onPageChanged) {
         super(bridge);
         this.bridge = bridge;
+        this.onPageChanged = onPageChanged;
+    }
+
+    // ページの移動（history.pushState も含む）を MainActivity に知らせる。広告を出す画面かどうかの判断に使う。
+    @Override
+    public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+        super.doUpdateVisitedHistory(view, url, isReload);
+        if (url != null) onPageChanged.accept(Uri.parse(url));
     }
 
     @Override
