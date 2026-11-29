@@ -4,7 +4,7 @@ import { langPaths, tr, type Lang } from '../../i18n/locales';
 import { ui } from '../../i18n/ui';
 import Base from '../../layouts/Base.astro';
 import { adsenseClient } from '../../lib/adsense';
-import { siteConfig } from '../../site.config';
+import { isApp, siteConfig } from '../../site.config';
 
 export const getStaticPaths = () => langPaths();
 const lang = Astro.params.lang as Lang;
@@ -22,6 +22,8 @@ const C = {
     adsH: 'Advertising',
     ads: 'We use Google AdSense. Google and its partners may use cookies to show ads based on your visits to this and other sites. You can opt out of personalised ads at',
     adsLink: 'Google Ad Settings',
+    appAds: 'In the Android app we use Google AdMob to show a small banner at the bottom of the screen (not on the smoking area map). Google may use your device\'s advertising ID to show and measure ads. You can reset or delete the advertising ID in your phone\'s settings.',
+    appAdsBtn: 'Ad privacy settings',
     mapsH: 'Links to Google Maps',
     maps: 'Direction buttons open Google Maps. Your location is shared with Google only if you allow it there.',
   },
@@ -37,6 +39,8 @@ const C = {
     adsH: '広告',
     ads: 'Google AdSense を利用しています。Google などの配信事業者は Cookie を使い、このサイトや他サイトへのアクセス情報にもとづいて広告を表示することがあります。パーソナライズ広告は次のページで無効にできます:',
     adsLink: 'Google 広告設定',
+    appAds: 'Android アプリでは Google AdMob を使い、画面の下に小さな広告を出します（喫煙所の地図には出しません）。Google は広告の表示と計測のため、端末の広告 ID を使うことがあります。広告 ID はスマホの設定でリセット・削除できます。',
+    appAdsBtn: '広告のプライバシー設定',
     mapsH: 'Google マップへのリンク',
     maps: 'ルート案内のボタンは Google マップを開きます。位置情報が Google に送られるのは、Google マップ側で許可した場合だけです。',
   },
@@ -52,6 +56,8 @@ const C = {
     adsH: '廣告',
     ads: '本站使用 Google AdSense。Google 及其合作夥伴可能使用 Cookie，依據您造訪本站及其他網站的紀錄顯示廣告。您可以在此關閉個人化廣告：',
     adsLink: 'Google 廣告設定',
+    appAds: 'Android App 使用 Google AdMob，在畫面下方顯示小型廣告（吸菸區地圖不顯示）。Google 可能使用裝置的廣告 ID 來顯示及評估廣告。您可以在手機設定中重設或刪除廣告 ID。',
+    appAdsBtn: '廣告隱私設定',
     mapsH: 'Google 地圖連結',
     maps: '路線按鈕會開啟 Google 地圖。只有在您於 Google 地圖允許時，位置資訊才會分享給 Google。',
   },
@@ -67,6 +73,8 @@ const C = {
     adsH: '广告',
     ads: '本站使用 Google AdSense。Google 及其合作伙伴可能使用 Cookie，根据您访问本站及其他网站的记录显示广告。您可以在此关闭个性化广告：',
     adsLink: 'Google 广告设置',
+    appAds: 'Android 应用使用 Google AdMob，在屏幕下方显示小型广告（吸烟区地图不显示）。Google 可能使用设备的广告 ID 来展示和衡量广告。您可以在手机设置中重置或删除广告 ID。',
+    appAdsBtn: '广告隐私设置',
     mapsH: 'Google 地图链接',
     maps: '路线按钮会打开 Google 地图。只有在您于 Google 地图允许时，位置信息才会分享给 Google。',
   },
@@ -82,6 +90,8 @@ const C = {
     adsH: '광고',
     ads: 'Google AdSense를 사용합니다. Google과 파트너는 쿠키를 사용해 이 사이트와 다른 사이트 방문 기록을 바탕으로 광고를 표시할 수 있습니다. 맞춤 광고는 다음에서 끌 수 있습니다:',
     adsLink: 'Google 광고 설정',
+    appAds: 'Android 앱에서는 Google AdMob을 사용해 화면 아래에 작은 광고를 표시합니다(흡연구역 지도에는 표시하지 않습니다). Google은 광고 표시와 측정을 위해 기기의 광고 ID를 사용할 수 있습니다. 광고 ID는 휴대폰 설정에서 재설정하거나 삭제할 수 있습니다.',
+    appAdsBtn: '광고 개인정보 설정',
     mapsH: 'Google 지도 링크',
     maps: '길찾기 버튼은 Google 지도를 엽니다. Google 지도에서 허용한 경우에만 위치 정보가 Google에 공유됩니다.',
   },
@@ -97,6 +107,8 @@ const C = {
     adsH: 'Werbung',
     ads: 'Wir verwenden Google AdSense. Google und seine Partner können Cookies verwenden, um Werbung auf Grundlage Ihrer Besuche auf dieser und anderen Websites anzuzeigen. Personalisierte Werbung können Sie hier deaktivieren:',
     adsLink: 'Google-Werbeeinstellungen',
+    appAds: 'In der Android-App verwenden wir Google AdMob, um unten auf dem Bildschirm ein kleines Banner anzuzeigen (nicht auf der Raucherbereich-Karte). Google kann die Werbe-ID Ihres Geräts nutzen, um Werbung anzuzeigen und zu messen. Sie können die Werbe-ID in den Einstellungen Ihres Telefons zurücksetzen oder löschen.',
+    appAdsBtn: 'Datenschutzeinstellungen für Werbung',
     mapsH: 'Links zu Google Maps',
     maps: 'Die Wegbeschreibungs-Schaltflächen öffnen Google Maps. Ihr Standort wird nur dann an Google weitergegeben, wenn Sie es dort erlauben.',
   },
@@ -112,6 +124,8 @@ const C = {
     adsH: 'Publicité',
     ads: "Nous utilisons Google AdSense. Google et ses partenaires peuvent utiliser des cookies pour afficher des publicités en fonction de vos visites sur ce site et sur d'autres sites. Vous pouvez désactiver les annonces personnalisées sur la page",
     adsLink: 'Paramètres des annonces Google',
+    appAds: 'Dans l\'application Android, nous utilisons Google AdMob pour afficher une petite bannière en bas de l\'écran (pas sur la carte des espaces fumeurs). Google peut utiliser l\'identifiant publicitaire de votre appareil pour afficher et mesurer les annonces. Vous pouvez réinitialiser ou supprimer cet identifiant dans les réglages de votre téléphone.',
+    appAdsBtn: 'Paramètres de confidentialité des annonces',
     mapsH: 'Liens vers Google Maps',
     maps: "Les boutons d'itinéraire ouvrent Google Maps. Votre position n'est partagée avec Google que si vous l'y autorisez.",
   },
@@ -127,6 +141,8 @@ const C = {
     adsH: 'Pubblicità',
     ads: 'Usiamo Google AdSense. Google e i suoi partner possono usare i cookie per mostrare annunci basati sulle tue visite a questo e ad altri siti. Puoi disattivare gli annunci personalizzati in',
     adsLink: 'Impostazioni annunci di Google',
+    appAds: 'Nell\'app Android usiamo Google AdMob per mostrare un piccolo banner in fondo allo schermo (non sulla mappa delle aree fumatori). Google può usare l\'ID pubblicità del dispositivo per mostrare e misurare gli annunci. Puoi reimpostare o eliminare l\'ID pubblicità nelle impostazioni del telefono.',
+    appAdsBtn: 'Impostazioni privacy degli annunci',
     mapsH: 'Link a Google Maps',
     maps: 'I pulsanti delle indicazioni stradali aprono Google Maps. La tua posizione viene condivisa con Google solo se lo consenti lì.',
   },
@@ -142,6 +158,8 @@ const C = {
     adsH: 'Publicidad',
     ads: 'Usamos Google AdSense. Google y sus socios pueden usar cookies para mostrar anuncios basados en tus visitas a este y otros sitios. Puedes desactivar los anuncios personalizados en',
     adsLink: 'Configuración de anuncios de Google',
+    appAds: 'En la app de Android usamos Google AdMob para mostrar un pequeño banner en la parte inferior de la pantalla (no en el mapa de zonas para fumar). Google puede usar el ID de publicidad de tu dispositivo para mostrar y medir anuncios. Puedes restablecer o eliminar el ID de publicidad en los ajustes del teléfono.',
+    appAdsBtn: 'Configuración de privacidad de anuncios',
     mapsH: 'Enlaces a Google Maps',
     maps: 'Los botones de cómo llegar abren Google Maps. Tu ubicación solo se comparte con Google si lo permites allí.',
   },
@@ -167,6 +185,23 @@ const title = tr(ui.privacy, lang);
     <>
       <h2>{C.adsH}</h2>
       <p>{C.ads} <a href="https://adssettings.google.com/" rel="noopener">{C.adsLink}</a></p>
+    </>
+  )}
+  {!adsenseClient && <h2>{C.adsH}</h2>}
+  <p>{C.appAds}</p>
+  {isApp && (
+    <>
+      <p><button type="button" id="ad-privacy" style="min-height:48px;padding:0 16px" hidden>{C.appAdsBtn}</button></p>
+      <script is:inline>
+        // アプリの中だけ: EU などで広告の同意を変えられるようにする（MainActivity の JTAAds）。
+        (function () {
+          var ads = window.JTAAds, btn = document.getElementById('ad-privacy');
+          if (ads && btn && ads.hasPrivacyOptions()) {
+            btn.hidden = false;
+            btn.addEventListener('click', function () { ads.showPrivacyOptions(); });
+          }
+        })();
+      </script>
     </>
   )}
   <h2>{C.mapsH}</h2>
