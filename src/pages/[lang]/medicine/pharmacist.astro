@@ -3,6 +3,7 @@ import { Icon } from '../../../components/Icon';
 import PharmacistApp from '../../../components/pharmacist/PharmacistApp';
 import { langPaths, type Lang } from '../../../i18n/locales';
 import Base from '../../../layouts/Base.astro';
+import CardAbout from '../../../components/CardAbout.astro';
 import '../../../components/pharmacist/pharmacist.css';
 
 export const getStaticPaths = () => langPaths();
@@ -30,6 +31,7 @@ const C = {
   <p class="lead">{C.lead}</p>
   {(lang === 'en' || lang === 'ja') && <p class="guide-link"><a href={`/${lang}/guide/pharmacy-in-japan-english/`}>{lang === 'ja' ? 'このカードを使う場面 →' : 'When to use this card →'}</a></p>}
   <PharmacistApp client:load lang={lang} />
+  <CardAbout id="pharmacist" lang={lang} />
 </Base>
 
 <style>
