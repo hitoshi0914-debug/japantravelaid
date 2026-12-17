@@ -3,6 +3,7 @@ import { Icon } from '../../../components/Icon';
 import SalonApp from '../../../components/salon/SalonApp';
 import { langPaths, type Lang } from '../../../i18n/locales';
 import Base from '../../../layouts/Base.astro';
+import CardAbout from '../../../components/CardAbout.astro';
 
 export const getStaticPaths = () => langPaths();
 const lang = Astro.params.lang as Lang;
@@ -29,6 +30,7 @@ const C = {
   <p class="lead">{C.lead}</p>
   {(lang === 'en' || lang === 'ja') && <p class="guide-link"><a href={`/${lang}/guide/haircut-in-japan-english/`}>{lang === 'ja' ? 'このカードを使う場面 →' : 'When to use this card →'}</a></p>}
   <SalonApp client:load lang={lang} />
+  <CardAbout id="salon" lang={lang} />
 </Base>
 
 <style>

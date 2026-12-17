@@ -1,0 +1,38 @@
+---
+// カードのページの下に出す説明（英語・日本語だけ）。中身は src/data/cardAbout.ts。
+import { cardAbout, cardAboutUi } from '../data/cardAbout';
+import type { Lang } from '../i18n/locales';
+
+interface Props { id: string; lang: Lang }
+const { id, lang } = Astro.props;
+const data = cardAbout[id];
+const L = lang === 'ja' || lang === 'en' ? lang : null;
+---
+
+{data && L && (
+  <section class="card-about">
+    <h2>{cardAboutUi[L].h}</h2>
+    <h3>{cardAboutUi[L].when}</h3>
+    <ul>{data[L].when.map((t) => <li>{t}</li>)}</ul>
+    <h3>{cardAboutUi[L].phrases}</h3>
+    <dl>
+      {data.phrases.map((p) => (
+        <div><dt lang="ja">{p.ja}</dt><dd>{L === 'en' ? <><i>{p.romaji}</i> — {p.en}</> : p.en}</dd></div>
+      ))}
+    </dl>
+    <h3>{cardAboutUi[L].tips}</h3>
+    <ul>{data[L].tips.map((t) => <li>{t}</li>)}</ul>
+  </section>
+)}
+
+<style>
+  .card-about { margin-top: 32px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .card-about h2 { font-size: 1.15rem; margin: 16px 0 4px; }
+  .card-about h3 { font-size: 1rem; margin: 16px 0 6px; }
+  .card-about ul { padding-left: 1.2em; margin: 0; }
+  .card-about li { margin: 6px 0; line-height: 1.65; }
+  .card-about dl { margin: 0; display: grid; gap: 8px; }
+  .card-about dl div { padding: 10px 12px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+  .card-about dt { font-weight: 800; }
+  .card-about dd { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+</style>
