@@ -1,5 +1,5 @@
 ---
-// ヘッダー直下の緊急帯。どのページでも最上部に出し、ワンタップで電話をかけられる。
+// 緊急の電話番号の帯。誤タップを避けるため全ページの本文の下に出す（2026-12-20 まではヘッダー直下）。
 import { Info, Phone } from '@lucide/astro';
 import { contacts } from '../data/emergency';
 import { tr, type Lang } from '../i18n/locales';
@@ -49,7 +49,7 @@ const advice = contacts.find((c) => c.id === '7119')!;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    padding: 8px 0;
+    padding: 16px 0 8px;
   }
   .em-cell { display: flex; gap: 4px; min-width: 0; }
   .em-call {
