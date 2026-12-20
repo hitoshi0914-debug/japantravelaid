@@ -1,0 +1,288 @@
+---
+// 近くの交番: 病院・ドラッグストアのページと同じく Google マップの検索 URL を開くだけ（API キー不要・Google のデータは転載しない）。
+// 2026-12-20 ユーザー: 「探す」に病院 → 交番の順で足す。中身のある説明文と、着いたら見せるカード（落とし物カード /lost/）への導線を付ける。
+// 110 は誤タップ防止で電話ボタンにしない（電話ボタンはページ下の帯だけ）。
+import { langPaths, type Lang } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+
+export const getStaticPaths = () => langPaths();
+const lang = Astro.params.lang as Lang;
+const maps = (q: string) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+// JNTO の訪日外国人向けコールセンター（24時間・英中韓）
+const HOTLINE = '050-3816-2787';
+
+type Text = {
+  title: string; desc: string; lead: string;
+  open: string; station: string;
+  whatH: string; whatLead: string; what: string[];
+  lostH: string; lost: [h: string, text: string][];
+  helpH: string; n110: string; n110Note: string; n9110: string; hotline: string; hotlineNote: string;
+};
+
+const C: Record<Lang, Text> = {
+  en: {
+    title: 'Police Box (Koban) Near Me in Japan',
+    desc: 'Find the nearest police box (koban) in Japan from where you are now, see what officers can help with, what to do if you lose something, and show a Japanese card.',
+    lead: 'Koban are small police stations found near most big stations and in busy streets. Find the closest one, then show the lost-or-stolen card when you get there.',
+    open: 'Open police boxes near me', station: 'Police stations near me',
+    whatH: 'What a koban can help with',
+    whatLead: 'Officers are usually there day and night. If nobody is inside, they may be on patrol; there is often a phone at the door that connects to the main police station.',
+    what: [
+      'Reporting a lost item (遺失届) and checking whether it has been handed in',
+      'Reporting a theft (被害届) and getting a report number for your insurance',
+      'Handing in something you found',
+      'Asking for directions when you are lost',
+      'Help after an accident, a fight or other trouble',
+    ],
+    lostH: 'If you lose something in Japan',
+    lost: [
+      ['Ask where you lost it', 'Go back to the shop, station or hotel and ask. For a taxi, the receipt shows the company’s name and phone number. Railways and bus companies keep items for a few days before sending them to the police.'],
+      ['Report it at a koban', 'File a lost property report (遺失届). Write down where and when, and what it looks like. Keep the report number (受理番号) for your insurance claim.'],
+      ['Wait for the police to contact you', 'Items handed in are kept by the police for about three months. Many prefectural police websites let you search lost items online.'],
+      ['Passport or cards', 'For a passport, get the police report, then contact your embassy or consulate to have it reissued. Call your card company right away to stop a lost card.'],
+    ],
+    helpH: 'Phone numbers',
+    n110: 'Police emergency', n110Note: 'For a crime happening now, an accident or danger. Not for lost items.',
+    n9110: 'For non-urgent police questions, #9110 is the consultation line (Japanese, mainly weekdays).',
+    hotline: 'Japan Visitor Hotline (JNTO)', hotlineNote: '24 hours, English, Chinese and Korean.',
+  },
+  ja: {
+    title: '近くの交番',
+    desc: '現在地から一番近い交番を地図で探せます。交番でできること、日本で落とし物をしたときの流れ、お巡りさんに見せる日本語カードも。',
+    lead: '交番は大きな駅の近くや人通りの多い場所にある小さな警察の窓口です。近くの交番を探し、着いたら落とし物・盗難カードを見せてください。',
+    open: '近くの交番を開く', station: '近くの警察署',
+    whatH: '交番でできること',
+    whatLead: 'お巡りさんはたいてい昼も夜もいます。中にいないときはパトロール中のことがあり、入口に警察署につながる電話が置いてあることも多いです。',
+    what: [
+      '落とし物の届け出（遺失届）と、届いていないかの確認',
+      '盗難の届け出（被害届）と、保険の請求に使う受理番号',
+      '拾った物を届ける',
+      '道に迷ったときの道案内',
+      '事故・けんか・そのほかのトラブルの相談',
+    ],
+    lostH: '日本で落とし物をしたときの流れ',
+    lost: [
+      ['なくした場所に聞く', 'お店・駅・ホテルに戻って聞きましょう。タクシーは領収書に会社名と電話番号があります。鉄道・バス会社は数日保管したあと警察に届けます。'],
+      ['交番に届け出る', '遺失届を出します。場所と時間、どんな物かを伝え、保険の請求のために受理番号を控えましょう。'],
+      ['警察からの連絡を待つ', '届けられた物は警察で3か月ほど保管されます。多くの都道府県警のサイトで、落とし物をネットで調べられます。'],
+      ['パスポート・カード', 'パスポートは警察で届け出をしてから、大使館・領事館で再発行の手続きを。カードはすぐにカード会社に電話して止めましょう。'],
+    ],
+    helpH: '電話番号',
+    n110: '警察（緊急）', n110Note: 'いま起きている事件・事故・危険なとき。落とし物では使いません。',
+    n9110: '急がない相談は #9110（警察相談専用電話、日本語、主に平日）。',
+    hotline: 'Japan Visitor Hotline（JNTO）', hotlineNote: '24時間・英語・中国語・韓国語。',
+  },
+  'zh-tw': {
+    title: '附近的派出所（交番）',
+    desc: '從目前位置尋找最近的日本派出所（交番），了解警察能幫什麼忙、遺失物品時該怎麼做，並出示日文卡片。',
+    lead: '交番是設在大車站附近和熱鬧街道上的小型警察據點。找到最近的交番，到了之後出示遺失・遭竊卡片。',
+    open: '開啟附近的派出所', station: '附近的警察署',
+    whatH: '派出所能幫什麼忙',
+    whatLead: '警察通常白天晚上都在。沒有人時可能在巡邏，門口常有可直通警察署的電話。',
+    what: ['遺失物品申報（遺失届）及查詢是否有人送來', '竊盜報案（被害届）及取得保險用的受理號碼', '交出撿到的東西', '迷路時問路', '發生事故、爭吵等麻煩時求助'],
+    lostH: '在日本遺失東西時',
+    lost: [
+      ['先到遺失的地方詢問', '回到店家、車站或飯店詢問。計程車的收據上有公司名稱和電話。鐵路和公車公司會保管幾天後再交給警察。'],
+      ['到派出所申報', '填寫遺失申報（遺失届）。說明地點、時間和物品特徵，並記下申請保險用的受理號碼（受理番号）。'],
+      ['等待警察聯絡', '送到警察的物品大約保管三個月。許多都道府縣警察的網站可以上網查詢遺失物。'],
+      ['護照・卡片', '護照請先向警察申報，再到大使館・領事館辦理補發。遺失的卡片請立刻打電話給發卡公司停卡。'],
+    ],
+    helpH: '電話號碼',
+    n110: '警察（緊急）', n110Note: '正在發生的犯罪、事故或危險時使用，遺失物品請勿撥打。',
+    n9110: '不緊急的諮詢可撥 #9110（警察諮詢專線，日語，主要為平日）。',
+    hotline: 'Japan Visitor Hotline（JNTO）', hotlineNote: '24小時，英語・中文・韓語。',
+  },
+  'zh-cn': {
+    title: '附近的派出所（交番）',
+    desc: '从当前位置查找最近的日本派出所（交番），了解警察能帮什么忙、丢失物品时该怎么做，并出示日文卡片。',
+    lead: '交番是设在大车站附近和热闹街道上的小型警察点。找到最近的交番，到了之后出示丢失・被盗卡片。',
+    open: '打开附近的派出所', station: '附近的警察署',
+    whatH: '派出所能帮什么忙',
+    whatLead: '警察通常白天晚上都在。没人时可能在巡逻，门口常有可直通警察署的电话。',
+    what: ['丢失物品申报（遺失届）及查询是否有人送来', '盗窃报案（被害届）及获取保险用的受理号码', '上交捡到的东西', '迷路时问路', '发生事故、争吵等麻烦时求助'],
+    lostH: '在日本丢了东西时',
+    lost: [
+      ['先到丢失的地方询问', '回到店铺、车站或酒店询问。出租车的收据上有公司名称和电话。铁路和公交公司会保管几天后再交给警察。'],
+      ['到派出所申报', '填写遗失申报（遺失届）。说明地点、时间和物品特征，并记下申请保险用的受理号码（受理番号）。'],
+      ['等待警察联系', '送到警察的物品大约保管三个月。许多都道府县警察的网站可以在线查询遗失物。'],
+      ['护照・卡片', '护照请先向警察申报，再到大使馆・领事馆办理补发。丢失的卡片请立刻打电话给发卡公司挂失。'],
+    ],
+    helpH: '电话号码',
+    n110: '警察（紧急）', n110Note: '正在发生的犯罪、事故或危险时使用，丢失物品请勿拨打。',
+    n9110: '不紧急的咨询可拨打 #9110（警察咨询专线，日语，主要为工作日）。',
+    hotline: 'Japan Visitor Hotline（JNTO）', hotlineNote: '24小时，英语・中文・韩语。',
+  },
+  ko: {
+    title: '가까운 파출소 (고반)',
+    desc: '지금 위치에서 가장 가까운 일본 파출소(交番)를 찾고, 경찰이 도와주는 일, 물건을 잃어버렸을 때의 흐름, 보여줄 일본어 카드를 확인하세요.',
+    lead: '고반은 큰 역 근처나 번화가에 있는 작은 경찰 창구입니다. 가장 가까운 곳을 찾고, 도착하면 분실 · 도난 카드를 보여주세요.',
+    open: '가까운 파출소 열기', station: '가까운 경찰서',
+    whatH: '파출소에서 할 수 있는 일',
+    whatLead: '경찰관은 보통 밤낮으로 있습니다. 비어 있으면 순찰 중일 수 있고, 입구에 경찰서로 연결되는 전화가 있는 경우가 많습니다.',
+    what: ['분실 신고(遺失届)와 습득물이 들어왔는지 확인', '도난 신고(被害届)와 보험용 접수 번호 받기', '주운 물건 맡기기', '길을 잃었을 때 길 안내', '사고 · 다툼 등 문제가 생겼을 때 도움'],
+    lostH: '일본에서 물건을 잃어버렸을 때',
+    lost: [
+      ['잃어버린 곳에 묻기', '가게 · 역 · 호텔로 돌아가 물어보세요. 택시는 영수증에 회사 이름과 전화번호가 있습니다. 철도 · 버스 회사는 며칠 보관한 뒤 경찰에 넘깁니다.'],
+      ['파출소에 신고', '분실 신고(遺失届)를 합니다. 장소와 시간, 물건의 특징을 알리고 보험 청구용 접수 번호(受理番号)를 적어 두세요.'],
+      ['경찰의 연락 기다리기', '맡겨진 물건은 경찰이 약 3개월 보관합니다. 많은 도도부현 경찰 사이트에서 분실물을 온라인으로 찾을 수 있습니다.'],
+      ['여권 · 카드', '여권은 경찰에 신고한 뒤 대사관 · 영사관에서 재발급 절차를 밟으세요. 카드는 바로 카드사에 전화해 정지하세요.'],
+    ],
+    helpH: '전화번호',
+    n110: '경찰 (긴급)', n110Note: '지금 일어나는 범죄 · 사고 · 위험할 때. 분실물에는 쓰지 않습니다.',
+    n9110: '급하지 않은 상담은 #9110(경찰 상담 전용 전화, 일본어, 주로 평일).',
+    hotline: 'Japan Visitor Hotline (JNTO)', hotlineNote: '24시간, 영어 · 중국어 · 한국어.',
+  },
+  de: {
+    title: 'Polizeiposten (Koban) in der Nähe',
+    desc: 'Finden Sie den nächsten Polizeiposten (Koban) in Japan, erfahren Sie, wobei die Polizei hilft und was bei Verlust zu tun ist, und zeigen Sie eine Karte auf Japanisch.',
+    lead: 'Koban sind kleine Polizeiposten nahe großer Bahnhöfe und in belebten Straßen. Finden Sie den nächsten und zeigen Sie dort die Karte „Verloren oder gestohlen“.',
+    open: 'Polizeiposten in der Nähe öffnen', station: 'Polizeiwachen in der Nähe',
+    whatH: 'Wobei ein Koban hilft',
+    whatLead: 'Meist sind Tag und Nacht Beamte da. Ist niemand da, sind sie vielleicht auf Streife; oft gibt es an der Tür ein Telefon zur Polizeiwache.',
+    what: ['Verlustanzeige (遺失届) und Nachfrage, ob etwas abgegeben wurde', 'Diebstahlanzeige (被害届) und Aktenzeichen für die Versicherung', 'Fundsachen abgeben', 'Nach dem Weg fragen', 'Hilfe bei Unfall, Streit oder anderen Problemen'],
+    lostH: 'Wenn Sie in Japan etwas verlieren',
+    lost: [
+      ['Dort nachfragen, wo Sie es verloren haben', 'Fragen Sie im Geschäft, am Bahnhof oder im Hotel. Beim Taxi stehen Firmenname und Telefon auf der Quittung. Bahn- und Busgesellschaften bewahren Fundsachen einige Tage auf und geben sie dann an die Polizei.'],
+      ['Beim Koban melden', 'Machen Sie eine Verlustanzeige (遺失届) mit Ort, Zeit und Beschreibung. Notieren Sie das Aktenzeichen (受理番号) für die Versicherung.'],
+      ['Auf die Polizei warten', 'Abgegebene Sachen bewahrt die Polizei etwa drei Monate auf. Viele Präfekturpolizeien haben eine Online-Fundsachensuche.'],
+      ['Reisepass oder Karten', 'Beim Pass zuerst die Polizeianzeige, dann Botschaft oder Konsulat für einen neuen Pass. Verlorene Karten sofort bei der Kartenfirma sperren lassen.'],
+    ],
+    helpH: 'Telefonnummern',
+    n110: 'Polizei-Notruf', n110Note: 'Bei laufenden Straftaten, Unfällen oder Gefahr. Nicht für Fundsachen.',
+    n9110: 'Für nicht dringende Fragen gibt es die Beratungsnummer #9110 (Japanisch, meist werktags).',
+    hotline: 'Japan Visitor Hotline (JNTO)', hotlineNote: '24 Stunden, Englisch, Chinesisch und Koreanisch.',
+  },
+  fr: {
+    title: 'Poste de police (koban) à proximité',
+    desc: 'Trouvez le poste de police (koban) le plus proche au Japon, découvrez ce que la police peut faire, que faire en cas de perte, et montrez une carte en japonais.',
+    lead: 'Les koban sont de petits postes de police près des grandes gares et dans les rues animées. Trouvez le plus proche, puis montrez la carte « perdu ou volé ».',
+    open: 'Ouvrir les postes de police proches', station: 'Commissariats proches',
+    whatH: 'Ce qu’un koban peut faire',
+    whatLead: 'Des agents sont généralement présents jour et nuit. S’il n’y a personne, ils sont peut-être en patrouille ; un téléphone relié au commissariat se trouve souvent à l’entrée.',
+    what: ['Déclarer une perte (遺失届) et vérifier si l’objet a été rapporté', 'Porter plainte pour vol (被害届) et obtenir un numéro pour l’assurance', 'Rapporter un objet trouvé', 'Demander son chemin', 'Aide après un accident, une dispute ou un autre problème'],
+    lostH: 'Si vous perdez quelque chose au Japon',
+    lost: [
+      ['Demander sur place', 'Retournez au magasin, à la gare ou à l’hôtel. Pour un taxi, le reçu indique le nom et le téléphone de la compagnie. Les compagnies de train et de bus gardent les objets quelques jours avant de les remettre à la police.'],
+      ['Déclarer au koban', 'Faites une déclaration de perte (遺失届) avec le lieu, l’heure et une description. Gardez le numéro (受理番号) pour l’assurance.'],
+      ['Attendre la police', 'Les objets rapportés sont gardés environ trois mois. Beaucoup de polices préfectorales proposent une recherche en ligne.'],
+      ['Passeport ou cartes', 'Pour un passeport, faites la déclaration à la police puis contactez votre ambassade ou consulat. Faites bloquer une carte perdue tout de suite.'],
+    ],
+    helpH: 'Numéros de téléphone',
+    n110: 'Police secours', n110Note: 'Pour un crime en cours, un accident ou un danger. Pas pour les objets perdus.',
+    n9110: 'Pour une question non urgente, le #9110 est la ligne de conseil de la police (en japonais, surtout en semaine).',
+    hotline: 'Japan Visitor Hotline (JNTO)', hotlineNote: '24 h/24, anglais, chinois et coréen.',
+  },
+  it: {
+    title: 'Posto di polizia (koban) vicino',
+    desc: 'Trova il posto di polizia (koban) più vicino in Giappone, scopri come può aiutarti la polizia, cosa fare se perdi qualcosa e mostra una scheda in giapponese.',
+    lead: 'I koban sono piccoli posti di polizia vicino alle grandi stazioni e nelle strade affollate. Trova il più vicino e mostra la scheda “perso o rubato”.',
+    open: 'Apri i posti di polizia vicini', station: 'Commissariati vicini',
+    whatH: 'Come può aiutarti un koban',
+    whatLead: 'Di solito ci sono agenti giorno e notte. Se non c’è nessuno potrebbero essere di pattuglia; spesso all’ingresso c’è un telefono collegato al commissariato.',
+    what: ['Denunciare uno smarrimento (遺失届) e controllare se l’oggetto è stato consegnato', 'Denunciare un furto (被害届) e ottenere il numero per l’assicurazione', 'Consegnare un oggetto trovato', 'Chiedere indicazioni', 'Aiuto dopo un incidente, una lite o altri problemi'],
+    lostH: 'Se perdi qualcosa in Giappone',
+    lost: [
+      ['Chiedi dove l’hai perso', 'Torna al negozio, alla stazione o all’hotel. Per un taxi, la ricevuta riporta nome e telefono della compagnia. Treni e autobus conservano gli oggetti qualche giorno e poi li danno alla polizia.'],
+      ['Denuncia al koban', 'Fai una denuncia di smarrimento (遺失届) con luogo, ora e descrizione. Conserva il numero (受理番号) per l’assicurazione.'],
+      ['Aspetta la polizia', 'Gli oggetti consegnati sono conservati circa tre mesi. Molte polizie prefetturali hanno una ricerca online.'],
+      ['Passaporto o carte', 'Per il passaporto, fai la denuncia e poi contatta ambasciata o consolato. Blocca subito una carta smarrita.'],
+    ],
+    helpH: 'Numeri di telefono',
+    n110: 'Polizia (emergenze)', n110Note: 'Per un reato in corso, un incidente o un pericolo. Non per gli oggetti smarriti.',
+    n9110: 'Per domande non urgenti c’è il numero di consulenza #9110 (in giapponese, soprattutto nei giorni feriali).',
+    hotline: 'Japan Visitor Hotline (JNTO)', hotlineNote: '24 ore su 24, inglese, cinese e coreano.',
+  },
+  es: {
+    title: 'Puesto de policía (koban) cercano',
+    desc: 'Encuentre el puesto de policía (koban) más cercano en Japón, sepa en qué ayuda la policía, qué hacer si pierde algo y muestre una tarjeta en japonés.',
+    lead: 'Los koban son pequeños puestos de policía cerca de las grandes estaciones y en calles concurridas. Busque el más cercano y muestre la tarjeta “perdido o robado”.',
+    open: 'Abrir puestos de policía cercanos', station: 'Comisarías cercanas',
+    whatH: 'En qué ayuda un koban',
+    whatLead: 'Suele haber agentes de día y de noche. Si no hay nadie, quizá estén patrullando; a menudo hay un teléfono en la puerta conectado con la comisaría.',
+    what: ['Denunciar una pérdida (遺失届) y comprobar si la han entregado', 'Denunciar un robo (被害届) y obtener un número para el seguro', 'Entregar algo que encontró', 'Preguntar cómo llegar', 'Ayuda tras un accidente, una pelea u otro problema'],
+    lostH: 'Si pierde algo en Japón',
+    lost: [
+      ['Pregunte donde lo perdió', 'Vuelva a la tienda, la estación o el hotel. En un taxi, el recibo tiene el nombre y el teléfono de la empresa. Las empresas de tren y autobús guardan los objetos unos días y luego los entregan a la policía.'],
+      ['Denúncielo en el koban', 'Haga una denuncia de pérdida (遺失届) con lugar, hora y descripción. Guarde el número (受理番号) para el seguro.'],
+      ['Espere a la policía', 'Los objetos entregados se guardan unos tres meses. Muchas policías prefecturales permiten buscarlos en línea.'],
+      ['Pasaporte o tarjetas', 'Para el pasaporte, haga la denuncia y luego contacte con su embajada o consulado. Bloquee enseguida una tarjeta perdida.'],
+    ],
+    helpH: 'Teléfonos',
+    n110: 'Policía (emergencias)', n110Note: 'Para un delito en curso, un accidente o un peligro. No para objetos perdidos.',
+    n9110: 'Para consultas no urgentes está la línea de la policía #9110 (en japonés, sobre todo entre semana).',
+    hotline: 'Japan Visitor Hotline (JNTO)', hotlineNote: '24 horas, inglés, chino y coreano.',
+  },
+};
+const T = C[lang];
+
+// 着いたら → 落とし物・盗難カード
+const A = {
+  en: { q: 'At the koban?', go: 'Show the lost-or-stolen card' },
+  ja: { q: '交番に着いたら', go: 'お巡りさんにカードを見せる' },
+  'zh-tw': { q: '到派出所了嗎？', go: '給警察看遺失・遭竊卡片' },
+  'zh-cn': { q: '到派出所了吗？', go: '给警察看丢失・被盗卡片' },
+  ko: { q: '파출소에 도착했나요?', go: '분실 · 도난 카드 보여주기' },
+  de: { q: 'Am Koban?', go: 'Karte „Verloren oder gestohlen“ zeigen' },
+  fr: { q: 'Au koban ?', go: 'Montrer la carte « perdu ou volé »' },
+  it: { q: 'Al koban?', go: 'Mostra la scheda “perso o rubato”' },
+  es: { q: '¿Ya en el koban?', go: 'Mostrar la tarjeta “perdido o robado”' },
+}[lang];
+---
+
+<Base lang={lang} title={T.title} description={T.desc} path="koban/" backHref={`/${lang}/`}>
+  <h1 class="page-title"><img src="/icons/tiles/koban.webp" width="44" height="44" alt="" /> {T.title}</h1>
+  <p class="lead">{T.lead}</p>
+
+  <a class="map-btn" href={maps(lang === 'ja' ? '交番' : '交番 koban police box')} target="_blank" rel="noopener" data-ga="map_click" data-ga-params='{"target":"koban"}'>
+    <img src="/icons/tiles/search.webp" width="36" height="36" alt="" class="btn-art" /> {T.open} {lang !== 'ja' && <span lang="ja">交番</span>}
+  </a>
+  <a class="map-btn map-btn--sub" href={maps('警察署')} target="_blank" rel="noopener" data-ga="map_click" data-ga-params='{"target":"police_station"}'>
+    {T.station} {lang !== 'ja' && <span lang="ja">警察署</span>}
+  </a>
+
+  <a class="arrived" href={`/${lang}/lost/`} data-ga="koban_to_card">
+    <img src="/icons/tiles/showcard.webp" width="56" height="56" alt="" />
+    <span><span class="arrived-q">{A.q}</span><strong>{A.go}</strong></span>
+    <span aria-hidden="true" class="arrived-arrow">›</span>
+  </a>
+
+  <h2>{T.whatH}</h2>
+  <p class="note">{T.whatLead}</p>
+  <ul class="what">{T.what.map((x) => <li>{x}</li>)}</ul>
+
+  <h2 id="lost">{T.lostH}</h2>
+  <ol class="flow">
+    {T.lost.map(([h, text]) => <li><strong>{h}</strong><span>{text}</span></li>)}
+  </ol>
+
+  <h2>{T.helpH}</h2>
+  <ul class="help">
+    <li><span class="num">110</span> <strong>{T.n110}</strong><br /><span class="note">{T.n110Note}</span></li>
+    <li><a href={`tel:${HOTLINE.replace(/-/g, '')}`} class="tel">{HOTLINE}</a> <strong>{T.hotline}</strong><br /><span class="note">{T.hotlineNote}</span></li>
+    <li class="note">{T.n9110}</li>
+  </ul>
+</Base>
+
+<style>
+  .page-title { display: flex; align-items: center; gap: 8px; font-size: 1.4rem; margin: 8px 0 4px; }
+  .lead { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+  .note { color: var(--muted); font-size: 0.85rem; margin: 0 0 8px; }
+  .btn-art { flex: none; background: #fff; border-radius: 50%; }
+  .map-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; margin-bottom: 8px; padding: 0 12px; border-radius: var(--radius); background: var(--accent); color: #fff; font-weight: 800; text-decoration: none; text-align: center; }
+  .map-btn--sub { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); }
+  .arrived { display: flex; align-items: center; gap: 12px; min-height: 76px; margin: 12px 0 0; padding: 10px 14px; border-radius: var(--radius); background: var(--daily-soft); border: 2px solid var(--daily); color: var(--text); text-decoration: none; }
+  .arrived > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; }
+  .arrived-q { font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+  .arrived strong { font-size: 1.1rem; }
+  .arrived-arrow { margin-left: auto; font-size: 1.6rem; color: var(--daily); }
+  h2 { font-size: 1.1rem; margin: 24px 0 8px; }
+  .what { padding-left: 1.2em; font-size: 0.92rem; }
+  .what li { margin-bottom: 6px; }
+  .flow { padding-left: 1.4em; font-size: 0.92rem; }
+  .flow li { margin-bottom: 10px; }
+  .flow strong { display: block; }
+  .help { list-style: none; padding: 0; font-size: 0.92rem; }
+  .help li { margin-bottom: 12px; }
+  .num { font-weight: 900; font-size: 1.2rem; color: var(--danger); margin-right: 6px; }
+  .tel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; margin-right: 6px; border-radius: var(--radius); background: var(--accent); color: #fff; font-weight: 800; text-decoration: none; }
+</style>

@@ -19,6 +19,11 @@ export const tools: (Tile & { langs: readonly Lang[] })[] = [
     label: { en: 'Hospitals & Clinics', ja: '近くの病院', 'zh-tw': '附近的醫院', 'zh-cn': '附近的医院', ko: '가까운 병원', de: 'Ärzte & Kliniken', fr: 'Hôpitaux et cliniques', it: 'Ospedali e cliniche', es: 'Hospitales y clínicas' },
     hint: { en: 'Open the map', ja: '地図を開く', 'zh-tw': '開啟地圖', 'zh-cn': '打开地图', ko: '지도 열기', de: 'Karte öffnen', fr: 'Ouvrir la carte', it: 'Apri la mappa', es: 'Abrir el mapa' },
   },
+  {
+    id: 'koban', kind: 'tool', icon: 'shield', tone: 'search', path: 'koban/', langs: allLangs(),
+    label: { en: 'Police Box (Koban)', ja: '近くの交番', 'zh-tw': '附近的派出所', 'zh-cn': '附近的派出所', ko: '가까운 파출소', de: 'Polizeiposten (Koban)', fr: 'Poste de police (koban)', it: 'Posto di polizia (koban)', es: 'Puesto de policía (koban)' },
+    hint: { en: 'Open the map', ja: '地図を開く', 'zh-tw': '開啟地圖', 'zh-cn': '打开地图', ko: '지도 열기', de: 'Karte öffnen', fr: 'Ouvrir la carte', it: 'Apri la mappa', es: 'Abrir el mapa' },
+  },
   { ...card('pharmacist'), langs: allLangs() },
   {
     id: 'salon', kind: 'tool', icon: 'scissors', tone: 'daily', path: 'salon/', langs: allLangs(),
@@ -45,6 +50,12 @@ export const tools: (Tile & { langs: readonly Lang[] })[] = [
     id: 'bus', kind: 'tool', icon: 'bus', tone: 'daily', path: 'bus/', langs: allLangs(),
     label: { en: 'Show to Bus Driver', ja: 'バスで見せる', 'zh-tw': '給公車司機看', 'zh-cn': '给公交车司机看', ko: '버스에서 보여주기', de: 'Dem Busfahrer zeigen', fr: 'Montrer au bus', it: 'Mostra all’autista', es: 'Mostrar al conductor' },
     hint: { en: 'Tell me my stop, fares', ja: '着いたら教えて・運賃', 'zh-tw': '到站提醒・車資', 'zh-cn': '到站提醒・车费', ko: '도착 알림・요금', de: 'Haltestelle, Fahrpreis', fr: 'Mon arrêt, tarif', it: 'Fermata, tariffa', es: 'Mi parada, tarifa' },
+  },
+  {
+    id: 'lost', kind: 'tool', icon: 'shield', tone: 'daily', path: 'lost/', langs: allLangs(),
+    short: { en: 'Lost or Stolen', ja: '落とし物・盗難', 'zh-tw': '遺失・遭竊', 'zh-cn': '丢失・被盗', ko: '분실・도난', de: 'Verloren / gestohlen', fr: 'Perdu ou volé', it: 'Perso o rubato', es: 'Perdido o robado' },
+    label: { en: 'Lost or Stolen', ja: '落とし物・盗難（交番で見せる）', 'zh-tw': '遺失・遭竊（給派出所看）', 'zh-cn': '丢失・被盗（给派出所看）', ko: '분실・도난 (파출소에서 보여주기)', de: 'Verloren oder gestohlen', fr: 'Perdu ou volé', it: 'Perso o rubato', es: 'Perdido o robado' },
+    hint: { en: 'Police box, report number', ja: '交番・受理番号', 'zh-tw': '派出所・受理號碼', 'zh-cn': '派出所・受理号码', ko: '파출소・접수 번호', de: 'Polizeiposten, Aktenzeichen', fr: 'Poste de police, n° de déclaration', it: 'Polizia, numero di denuncia', es: 'Policía, número de denuncia' },
   },
   {
     id: 'medicine', kind: 'tool', icon: 'pill', path: 'medicine/', langs: allLangs(),

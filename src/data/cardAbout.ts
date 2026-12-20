@@ -216,6 +216,40 @@ export const cardAbout: Record<string, CardAbout> = {
       ],
     },
   },
+  lost: {
+    phrases: [
+      { ja: '財布をなくしました', romaji: 'Saifu o nakushimashita', en: 'I lost my wallet.' },
+      { ja: '盗まれました', romaji: 'Nusumaremashita', en: 'It was stolen.' },
+      { ja: '受理番号を書いてください', romaji: 'Juri bangō o kaite kudasai', en: 'Please write down the report number.' },
+      { ja: '交番はどこですか？', romaji: 'Kōban wa doko desu ka?', en: 'Where is the police box?' },
+    ],
+    en: {
+      when: [
+        'You lost your wallet, phone, passport or bag, or something was stolen, and the officer at the police box (交番) does not speak English.',
+        'You left something on a train, bus or taxi and want to ask whether it has been handed in.',
+        'You need a report number (受理番号) for a travel insurance claim, or you found something and want to hand it in.',
+      ],
+      tips: [
+        'Write down where and when you last had the item before you go. Station or shop names copied from Google Maps are easiest for staff to read.',
+        'For things left on a train or bus, ask the railway or bus company first; they keep items for a few days before passing them to the police.',
+        'Call your card company to stop a lost credit card, and contact your embassy if you lost your passport.',
+        'For a crime happening now or an emergency, call 110 (police).',
+      ],
+    },
+    ja: {
+      when: [
+        '財布・スマホ・パスポート・かばんをなくした、盗まれたが、交番のお巡りさんに英語が通じないとき。',
+        '電車・バス・タクシーに忘れ物をして、届いていないか聞きたいとき。',
+        '海外旅行保険の請求に使う受理番号がほしいとき、落とし物を拾って届けたいとき。',
+      ],
+      tips: [
+        '行く前に、最後に持っていた場所と時間を書いておきましょう。Google マップからコピーした駅名・店名だと読み取ってもらいやすいです。',
+        '電車・バスの忘れ物は、まず鉄道・バス会社に問い合わせを。数日保管したあと警察に届けられます。',
+        'クレジットカードはカード会社に電話して止め、パスポートは大使館・領事館に連絡しましょう。',
+        'いま起きている事件や緊急のときは110番（警察）へ。',
+      ],
+    },
+  },
   bus: {
     phrases: [
       { ja: '〇〇に着いたら教えてください', romaji: '... ni tsuitara oshiete kudasai', en: 'Please tell me when we reach ...' },
