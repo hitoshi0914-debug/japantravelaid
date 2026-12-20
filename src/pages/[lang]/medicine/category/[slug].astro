@@ -14,7 +14,7 @@ export function getStaticPaths() {
   );
 }
 
-// 英語・日本語以外は noindex（文章の少ない似たページが9言語分になるため。2026-11-27 AdSense「有用性の低いコンテンツ」対策）
+// 英語・日本語以外は noindex（Base の searchLangs で決める）
 const { tile } = Astro.props;
 const lang = Astro.params.lang as Lang;
 const info = categoryInfo[tile.id];
@@ -98,7 +98,7 @@ const C = {
 }[lang];
 ---
 
-<Base lang={lang} title={seo?.title ?? tr(tile.label, lang)} description={seo?.description ?? tr(info.intro, lang)} path={`medicine/category/${tile.id}/`} backHref={`/${lang}/medicine/`} noindex={lang !== 'en' && lang !== 'ja'}>
+<Base lang={lang} title={seo?.title ?? tr(tile.label, lang)} description={seo?.description ?? tr(info.intro, lang)} path={`medicine/category/${tile.id}/`} backHref={`/${lang}/medicine/`}>
   <h1 class="page-title"><Icon name={tile.icon} size={26} className="title-icon" /> {tr(tile.label, lang)}</h1>
   <p class="lead">{tr(info.intro, lang)}</p>
 

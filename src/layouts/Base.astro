@@ -8,7 +8,7 @@ import { Icon } from '../components/Icon';
 import Logo from '../components/Logo.astro';
 import Donate from '../components/Donate.astro';
 import StoreBadges from '../components/StoreBadges.astro';
-import { langsForPath } from '../data/tools';
+import { langsForPath, searchLangs } from '../data/tools';
 import { getLocale, locales, tr, type Lang } from '../i18n/locales';
 import { ui } from '../i18n/ui';
 import { siteConfig } from '../site.config';
@@ -32,6 +32,9 @@ const fullTitle = title === siteName ? title : `${title} | ${siteName}`;
 const contactUrl = siteConfig.contactFormUrl && siteConfig.contactFormUrl.replace('PAGE', encodeURIComponent(`${lang}/${path}`));
 const url = (code: string) => new URL(`/${code}/${path}`, Astro.site).href;
 const alternates = locales.filter((l) => langsForPath(path).includes(l.code));
+// 検索に出す言語だけ hreflang を出し、それ以外の言語のページは noindex（searchLangs）
+const searchAlternates = locales.filter((l) => searchLangs(path).includes(l.code));
+const robotsNoindex = noindex || !searchLangs(path).includes(lang);
 ---
 
 <!doctype html>
@@ -46,9 +49,9 @@ const alternates = locales.filter((l) => langsForPath(path).includes(l.code));
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url(lang)} />
-    {noindex
+    {robotsNoindex
       ? <meta name="robots" content="noindex, follow" />
-      : [...alternates.map((l) => <link rel="alternate" hreflang={l.hreflang} href={url(l.code)} />), <link rel="alternate" hreflang="x-default" href={url('en')} />]}
+      : [...searchAlternates.map((l) => <link rel="alternate" hreflang={l.hreflang} href={url(l.code)} />), <link rel="alternate" hreflang="x-default" href={url('en')} />]}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />

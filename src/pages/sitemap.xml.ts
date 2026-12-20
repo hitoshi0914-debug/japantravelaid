@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { tiles } from '../data/categories';
-import { langsForPath, tools } from '../data/tools';
+import { searchLangs, tools } from '../data/tools';
 import { locales } from '../i18n/locales';
 import { MIN_INDEXABLE_SPOTS } from '../lib/smoking';
 import { spotAreas } from '../lib/smokingData';
@@ -23,10 +23,8 @@ export const GET: APIRoute = ({ site }) => {
   ])];
   const url = (code: string, path: string) => new URL(`/${code}/${path}`, site).href;
   const entries = paths.flatMap((path) => {
-    // 喫煙所の地域ページは英語・日本語だけ載せる（ほかの言語は noindex）
-    // 喫煙所の地域ページと市販薬のカテゴリページは英語・日本語だけ（ほかの言語は noindex）
-    const isArea = (path.startsWith('smoking/') && path !== 'smoking/' && path !== 'smoking/areas/') || path.startsWith('medicine/category/');
-    const langs = locales.filter((l) => langsForPath(path).includes(l.code) && (!isArea || l.code === 'en' || l.code === 'ja'));
+    // 検索に出す言語だけ載せる（searchLangs。ほかの言語は noindex）
+    const langs = locales.filter((l) => searchLangs(path).includes(l.code));
     return langs.map((l) => {
       const alternates = langs
         .map((alt) => `    <xhtml:link rel="alternate" hreflang="${alt.hreflang}" href="${url(alt.code, path)}"/>`)
