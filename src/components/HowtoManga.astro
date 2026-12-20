@@ -1,0 +1,82 @@
+---
+// 使い方の4コママンガ（2026-12-20 ユーザー依頼、Gemini で描いた絵。吹き出しは空白で描き、文字はここで重ねる）。
+// 絵は public/howto/manga/<1〜4>.webp（689×307）。吹き出しの位置は絵の中の % 。店員（日本人）のせりふはどの言語でも日本語の縦書き。
+import type { Lang } from '../i18n/locales';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type Copy = { title: string; caps: [string, string, string, string]; guide: string; go: string };
+const C: Record<Lang, Copy> = {
+  en: { title: 'How it works in 4 panels', caps: ['Can’t explain what you need in Japanese?', 'Open a card and tap what you want to say.', 'Show the screen. Staff point to a reply, shown in your language.', 'Start with a card!'], guide: 'Show this card!', go: 'Try it!' },
+  ja: { title: '4コマでわかる使い方', caps: ['日本語で伝えられなくて困った…', 'カードを開いて、伝えたいことをタップ', '画面を見せると、店員が返事を指差し。あなたの言葉で出ます', 'まずはカードへ！'], guide: 'このカードを見せて！', go: 'まずはカード！' },
+  ko: { title: '4컷으로 보는 사용법', caps: ['일본어로 설명하지 못해 곤란할 때', '카드를 열고 전하고 싶은 것을 누르세요', '화면을 보여주면 직원이 답을 가리켜요. 내 언어로 나와요', '먼저 카드부터!'], guide: '이 카드를 보여주세요!', go: '써 봐요!' },
+  'zh-tw': { title: '4格漫畫看懂用法', caps: ['不會用日語說明而困擾時', '打開卡片，點選想表達的內容', '給店員看畫面，店員指出回覆，以您的語言顯示', '先打開卡片吧！'], guide: '給他看這張卡！', go: '試試看！' },
+  'zh-cn': { title: '4格漫画看懂用法', caps: ['不会用日语说明而发愁时', '打开卡片，点选想表达的内容', '给店员看画面，店员指出回复，以您的语言显示', '先打开卡片吧！'], guide: '给他看这张卡！', go: '试试看！' },
+  de: { title: 'So geht’s in 4 Bildern', caps: ['Sie können es nicht auf Japanisch sagen?', 'Karte öffnen und antippen, was Sie sagen möchten.', 'Bildschirm zeigen. Das Personal zeigt auf die Antwort – in Ihrer Sprache.', 'Zuerst die Karte!'], guide: 'Zeig diese Karte!', go: 'Los geht’s!' },
+  fr: { title: 'Le mode d’emploi en 4 cases', caps: ['Impossible d’expliquer en japonais ?', 'Ouvrez une carte et touchez ce que vous voulez dire.', 'Montrez l’écran. Le personnel pointe une réponse, traduite pour vous.', 'Commencez par une carte !'], guide: 'Montrez cette carte !', go: 'Essayez !' },
+  it: { title: 'Come funziona in 4 vignette', caps: ['Non riesci a spiegarti in giapponese?', 'Apri una scheda e tocca ciò che vuoi dire.', 'Mostra lo schermo. Il personale indica la risposta, nella tua lingua.', 'Inizia da una scheda!'], guide: 'Mostra questa scheda!', go: 'Provala!' },
+  es: { title: 'Cómo funciona en 4 viñetas', caps: ['¿No sabe explicarlo en japonés?', 'Abra una tarjeta y toque lo que quiere decir.', 'Muestre la pantalla. El personal señala la respuesta, en su idioma.', '¡Empiece por una tarjeta!'], guide: '¡Muestra esta tarjeta!', go: '¡Pruébala!' },
+};
+const t = C[lang] ?? C.en;
+
+// [左, 上, 幅, 高さ]（%）、文字、縦書きの日本語か
+type Balloon = { box: [number, number, number, number]; text: string; ja?: boolean; big?: boolean };
+const W = 689, H = 307;
+const b = (x0: number, y0: number, x1: number, y1: number): [number, number, number, number] => [(x0 / W) * 100, (y0 / H) * 100, ((x1 - x0) / W) * 100, ((y1 - y0) / H) * 100];
+const panels: Balloon[][] = [
+  [{ box: b(6, 39, 61, 139), text: '？', big: true }, { box: b(386, 19, 461, 104), text: '？！', big: true }, { box: b(606, 9, 681, 144), text: 'えっ？', ja: true }],
+  [{ box: b(111, 7, 301, 132), text: t.guide }],
+  [{ box: b(338, 11, 421, 136), text: '！！', big: true }, { box: b(571, 6, 681, 161), text: 'こちらですね！', ja: true }],
+  [{ box: b(8, 9, 84, 149), text: 'OK!' }, { box: b(186, 9, 266, 109), text: '！', big: true }, { box: b(418, 9, 511, 124), text: t.go }, { box: b(611, 9, 681, 149), text: 'ありがとう！', ja: true }],
+];
+---
+
+<section class="manga" id="manga" aria-label={t.title}>
+  <h2 class="manga-title">{t.title}</h2>
+  <ol class="manga-list">
+    {panels.map((balloons, i) => (
+      <li class="panel">
+        <div class="panel-art">
+          <img src={`/howto/manga/${i + 1}.webp`} width={W} height={H} alt={t.caps[i]} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+          {balloons.map((x) => (
+            <span
+              class:list={['balloon', { 'balloon--ja': x.ja, 'balloon--big': x.big }]}
+              lang={x.ja ? 'ja' : undefined}
+              aria-hidden="true"
+              style={`left:${x.box[0]}%;top:${x.box[1]}%;width:${x.box[2]}%;height:${x.box[3]}%`}
+            >{x.text}</span>
+          ))}
+        </div>
+        <p class="caption"><span class="num">{i + 1}</span>{t.caps[i]}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .manga { margin: 0 0 24px; }
+  .manga-title { margin: 0 0 10px; font-size: 1.1rem; font-weight: 900; }
+  .manga-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .panel-art { position: relative; container-type: inline-size; }
+  .panel-art img { display: block; width: 100%; height: auto; }
+  .balloon {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #111;
+    font-weight: 900;
+    font-size: 3.4cqw;
+    line-height: 1.15;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .balloon--big { font-size: 5.5cqw; white-space: nowrap; }
+  .balloon--ja { writing-mode: vertical-rl; font-size: 2.7cqw; line-height: 1.05; white-space: nowrap; }
+  .caption { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 0; font-size: 1rem; font-weight: 700; line-height: 1.4; }
+  .num { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 0.85rem; font-weight: 800; }
+</style>
