@@ -35,7 +35,7 @@ const smokeLabel: Record<Lang, string> = {
 };
 
 // 医療・救急（赤）と飲食・美容・交通（緑）。並びは飲食店 → 美容院 → 交通 → 喫煙所。
-const order = ['allergy', 'salon', 'taxi', 'train', 'bus', 'hotel', 'konbini', 'lost'];
+const order = ['allergy', 'salon', 'taxi', 'train', 'bus', 'hotel', 'konbini', 'onsen', 'lost'];
 const daily = tools.filter((x) => x.tone === 'daily').sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 // 2026-12-20 ユーザー: 「探す」（喫煙所・ドラッグストア、今後も増やす）を独立させて一番上に。
 const groups = [

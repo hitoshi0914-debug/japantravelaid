@@ -352,6 +352,40 @@ export const cardAbout: Record<string, CardAbout> = {
       ],
     },
   },
+  onsen: {
+    phrases: [
+      { ja: 'タトゥーがあっても入れますか？', romaji: 'Tatū ga atte mo hairemasu ka?', en: 'Can I enter with a tattoo?' },
+      { ja: 'タオルを借りられますか？', romaji: 'Taoru o kariraremasu ka?', en: 'Can I rent a towel?' },
+      { ja: '男湯／女湯はどちらですか？', romaji: 'Otokoyu / onnayu wa dochira desu ka?', en: 'Which is the men’s / women’s bath?' },
+      { ja: '貸切風呂はありますか？', romaji: 'Kashikiri buro wa arimasu ka?', en: 'Is there a private bath?' },
+    ],
+    en: {
+      when: [
+        'You want to ask at the reception of a hot spring (温泉) or public bath (銭湯) whether you can enter with a tattoo, or whether covering it with a sticker is enough.',
+        'You did not bring a towel, are with a child, or it is your first time and you want staff to explain how it works.',
+        'Staff tell you a bath rule in Japanese and you want to understand it.',
+      ],
+      tips: [
+        'Rules on tattoos differ from place to place. Many public baths (sento) accept them, while some hot spring resorts do not, or allow small ones covered by a sticker.',
+        'Wash your body at the shower seats before getting into the bath, and keep your towel out of the water.',
+        'Baths are separated by gender and you bathe without a swimsuit. The curtains are often blue (男, men) and red (女, women).',
+        'If you have a heart condition or high blood pressure, or have been drinking, take care with hot water; ask a doctor if you are unsure.',
+      ],
+    },
+    ja: {
+      when: [
+        '温泉や銭湯の受付で、タトゥーがあっても入れるか、シールで隠せばよいかを聞きたいとき。',
+        'タオルを持っていない、子ども連れ、初めてで入り方を教えてほしいとき。',
+        '入浴のマナーを日本語で言われ、意味を知りたいとき。',
+      ],
+      tips: [
+        'タトゥーの扱いは施設によって違います。銭湯は入れることが多く、温泉施設では断られたり、小さければシールで隠せば入れたりします。',
+        '湯船に入る前に洗い場で体を洗い、タオルはお湯に入れないようにしましょう。',
+        '男女別で、水着は着ずに入ります。のれんは青（男）と赤（女）のことが多いです。',
+        '心臓の病気や高血圧のある人、お酒を飲んだあとは熱いお湯に気をつけて。心配なら医師に相談しましょう。',
+      ],
+    },
+  },
   bus: {
     phrases: [
       { ja: '〇〇に着いたら教えてください', romaji: '... ni tsuitara oshiete kudasai', en: 'Please tell me when we reach ...' },

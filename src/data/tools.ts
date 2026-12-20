@@ -64,6 +64,12 @@ export const tools: (Tile & { langs: readonly Lang[] })[] = [
     hint: { en: 'Heat it up, send a suitcase', ja: '温め・袋・空港へ荷物', 'zh-tw': '加熱・袋子・寄到機場', 'zh-cn': '加热・袋子・寄到机场', ko: '데우기・봉투・공항으로 짐', de: 'Aufwärmen, Koffer schicken', fr: 'Réchauffer, envoyer une valise', it: 'Scaldare, spedire la valigia', es: 'Calentar, enviar la maleta' },
   },
   {
+    id: 'onsen', kind: 'tool', icon: 'shop', tone: 'daily', path: 'onsen/', langs: allLangs(),
+    short: { en: 'Onsen & Sento', ja: '温泉・銭湯', 'zh-tw': '溫泉・澡堂', 'zh-cn': '温泉・澡堂', ko: '온천・목욕탕', de: 'Onsen & Sento', fr: 'Onsen & sento', it: 'Onsen e sento', es: 'Onsen y sento' },
+    label: { en: 'Show at Onsen / Sento', ja: '温泉・銭湯で見せる', 'zh-tw': '給溫泉・澡堂看', 'zh-cn': '给温泉・澡堂看', ko: '온천・목욕탕에서 보여주기', de: 'Im Onsen zeigen', fr: 'Montrer à l’onsen', it: 'Mostra all’onsen', es: 'Mostrar en el onsen' },
+    hint: { en: 'Tattoo, towel, bath rules', ja: 'タトゥー・タオル・入り方', 'zh-tw': '刺青・毛巾・入浴方式', 'zh-cn': '纹身・毛巾・入浴方式', ko: '문신・수건・입욕 방법', de: 'Tattoo, Handtuch, Baderegeln', fr: 'Tatouage, serviette, règles', it: 'Tatuaggi, asciugamano, regole', es: 'Tatuaje, toalla, normas' },
+  },
+  {
     id: 'lost', kind: 'tool', icon: 'shield', tone: 'daily', path: 'lost/', langs: allLangs(),
     short: { en: 'Lost or Stolen', ja: '落とし物・盗難', 'zh-tw': '遺失・遭竊', 'zh-cn': '丢失・被盗', ko: '분실・도난', de: 'Verloren / gestohlen', fr: 'Perdu ou volé', it: 'Perso o rubato', es: 'Perdido o robado' },
     label: { en: 'Lost or Stolen', ja: '落とし物・盗難（交番で見せる）', 'zh-tw': '遺失・遭竊（給派出所看）', 'zh-cn': '丢失・被盗（给派出所看）', ko: '분실・도난 (파출소에서 보여주기)', de: 'Verloren oder gestohlen', fr: 'Perdu ou volé', it: 'Perso o rubato', es: 'Perdido o robado' },
