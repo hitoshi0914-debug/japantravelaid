@@ -28,6 +28,12 @@ const C: Record<Lang, { sub: string; sample: string; steps: [string, string, str
 };
 const t = C[lang] ?? C.en;
 
+// 最初の画面の喫煙所の入口（2026-12-20 ユーザー「喫煙所が上に来るほうが良い」）。カードは主役のまま、細い帯で地図へ（?locate=1 で開始画面を飛ばして現在地を取る）。
+const smokeLabel: Record<Lang, string> = {
+  en: 'Find the nearest smoking area', ja: '現在地から近い喫煙所を探す', ko: '가까운 흡연구역 찾기', 'zh-tw': '尋找附近的吸菸區', 'zh-cn': '查找附近的吸烟区',
+  de: 'Nächsten Raucherbereich finden', fr: 'Trouver un espace fumeurs proche', it: 'Trova l’area fumatori più vicina', es: 'Buscar la zona de fumadores más cercana',
+};
+
 // 医療・救急（赤）と飲食・美容・交通（緑）。並びは飲食店 → 美容院 → 交通 → 喫煙所。
 const order = ['allergy', 'salon', 'taxi', 'train', 'bus', 'smoking'];
 const daily = tools.filter((x) => x.tone === 'daily').sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
@@ -40,6 +46,11 @@ const groups = [
 <Base lang={lang} title={tr(ui.topTitle, lang)} description={tr(ui.siteTagline, lang)} path="">
   <h1 class="top-h1">{tr(ui.topH1, lang)}</h1>
   <p class="tagline">{t.sub}</p>
+  <a class="smoke-link" href={`/${lang}/smoking/?locate=1`} data-ga="hero_smoking">
+    <img src="/icons/tiles/smoking.webp" width="36" height="36" alt="" decoding="async" />
+    <span>{smokeLabel[lang] ?? smokeLabel.en}</span>
+    <span aria-hidden="true" class="smoke-arrow">→</span>
+  </a>
   <section class="hero">
     <div class="sample" aria-hidden="true">
       <p class="sample-ja" lang="ja">頭が<br />痛いです</p>
@@ -74,6 +85,9 @@ const groups = [
 <style>
   .top-h1 { margin: 12px 0 2px; font-size: 1.25rem; font-weight: 900; line-height: 1.3; }
   .tagline { margin: 0 0 12px; color: var(--muted); font-size: 0.85rem; }
+  .smoke-link { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0 0 12px; padding: 6px 14px 6px 8px; border-radius: var(--radius); background: var(--surface); border: 2px solid var(--daily); color: var(--text); font-weight: 800; font-size: 0.95rem; text-decoration: none; }
+  .smoke-link img { flex: none; }
+  .smoke-arrow { margin-left: auto; color: var(--daily); }
   .hero { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
   .sample { flex: 0 0 42%; display: flex; flex-direction: column; justify-content: center; min-height: 132px; padding: 10px 8px; border: 3px solid var(--accent); border-radius: 14px; background: #fff; color: #000; text-align: center; }
   .sample-ja { margin: 0; font-size: 1.75rem; font-weight: 900; line-height: 1.25; }
