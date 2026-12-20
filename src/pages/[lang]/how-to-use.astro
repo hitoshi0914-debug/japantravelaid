@@ -87,6 +87,8 @@ const actor = [0, 0, 0, 1, 0, 1];
   <h1 class="page-title"><Icon name="book" size={26} className="title-icon" /> {t.title}</h1>
   <p class="lead">{t.lead}</p>
   <HowtoManga lang={lang} />
+  {/* マンガを読んだらすぐカードへ（2026-12-20 ユーザー） */}
+  <a class="manga-cta" href={`/${lang}/medicine/pharmacist/`} data-ga="howto_try_card">{tr(ui.tryCard, lang)} →</a>
 
   <ol class="steps">
     {t.steps.map((s, i) => (
@@ -114,6 +116,7 @@ const actor = [0, 0, 0, 1, 0, 1];
 </Base>
 
 <style>
+  .manga-cta { display: flex; align-items: center; justify-content: center; min-height: 56px; margin: 0 0 28px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 800; font-size: 1.1rem; text-decoration: none; }
   .page-title { font-size: 1.4rem; margin: 8px 0 4px; }
   .lead { margin: 0 0 16px; color: var(--muted); font-size: 0.95rem; }
   .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }

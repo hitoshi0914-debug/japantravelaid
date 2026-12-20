@@ -12,6 +12,8 @@ function allLangs(): readonly Lang[] {
 const card = (id: string) => tiles.find((t) => t.id === id)!;
 
 export const tools: (Tile & { langs: readonly Lang[] })[] = [
+  // 「探す」（2026-12-20 ユーザー: 喫煙所とドラッグストアは同じ「探す」の分類。今後も増やす）
+  { ...card('drugstores'), tone: 'search', langs: allLangs() },
   { ...card('pharmacist'), langs: allLangs() },
   {
     id: 'salon', kind: 'tool', icon: 'scissors', tone: 'daily', path: 'salon/', langs: allLangs(),
@@ -46,7 +48,7 @@ export const tools: (Tile & { langs: readonly Lang[] })[] = [
   },
   { ...card('emergency'), langs: allLangs() },
   {
-    id: 'smoking', kind: 'tool', icon: 'cigarette', tone: 'daily', path: 'smoking/', langs: allLangs(),
+    id: 'smoking', kind: 'tool', icon: 'cigarette', tone: 'search', path: 'smoking/', langs: allLangs(),
     label: { en: 'Smoking Areas', ja: '喫煙所マップ', 'zh-tw': '吸菸區', 'zh-cn': '吸烟区', ko: '흡연구역', de: 'Raucherbereiche', fr: 'Espaces fumeurs', it: 'Aree fumatori', es: 'Zonas de fumadores' },
     hint: { en: 'Nearest smoking spots', ja: '現在地から近くを探す', 'zh-tw': '附近的吸菸區', 'zh-cn': '附近的吸烟区', ko: '가까운 흡연구역', de: 'Raucherbereiche in der Nähe', fr: 'Espaces fumeurs proches', it: 'Aree fumatori vicine', es: 'Zonas para fumar cercanas' },
   },

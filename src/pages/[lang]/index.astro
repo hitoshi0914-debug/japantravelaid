@@ -2,8 +2,6 @@
 // サイトのトップ: 緊急帯（レイアウト）＋ 見本カードと3ステップ ＋ ツールの小さなタイル（3列）。ツールが増えたら src/data/tools.ts に足す。
 // 2026-11-18 ユーザーのデザイン改善: 最初の画面にカードの見本、ボタンは「カードを使ってみる」1つ、全項目が1画面に入る3列タイル。
 import { Icon } from '../../components/Icon';
-import { X } from '@lucide/astro';
-import HowtoManga from '../../components/HowtoManga.astro';
 import InstallHint from '../../components/InstallHint.astro';
 import Tile from '../../components/Tile.astro';
 import { guides } from '../../data/guides';
@@ -37,10 +35,12 @@ const smokeLabel: Record<Lang, string> = {
 };
 
 // 医療・救急（赤）と飲食・美容・交通（緑）。並びは飲食店 → 美容院 → 交通 → 喫煙所。
-const order = ['allergy', 'salon', 'taxi', 'train', 'bus', 'smoking'];
+const order = ['allergy', 'salon', 'taxi', 'train', 'bus'];
 const daily = tools.filter((x) => x.tone === 'daily').sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+// 2026-12-20 ユーザー: 「探す」（喫煙所・ドラッグストア、今後も増やす）を独立させて一番上に。
 const groups = [
-  { title: ui.groupHealth, items: tools.filter((x) => x.tone !== 'daily'), note: ui.healthNote },
+  { title: ui.groupSearch, items: tools.filter((x) => x.tone === 'search').sort((a, b) => (a.id === 'smoking' ? -1 : b.id === 'smoking' ? 1 : 0)), note: undefined },
+  { title: ui.groupHealth, items: tools.filter((x) => x.tone !== 'daily' && x.tone !== 'search'), note: ui.healthNote },
   { title: ui.groupDaily, items: daily, note: undefined },
 ];
 ---
@@ -48,34 +48,8 @@ const groups = [
 <Base lang={lang} title={tr(ui.topTitle, lang)} description={tr(ui.siteTagline, lang)} path="">
   <h1 class="top-h1">{tr(ui.topH1, lang)}</h1>
   <p class="tagline">{t.sub}</p>
-  <a class="smoke-link" href={`/${lang}/smoking/?locate=1`} data-ga="hero_smoking">
-    <img src="/icons/tiles/smoking.webp" width="36" height="36" alt="" decoding="async" />
-    <span>{smokeLabel[lang] ?? smokeLabel.en}</span>
-    <span aria-hidden="true" class="smoke-arrow">→</span>
-  </a>
-  {/* 2026-12-20 ユーザー: 見本カードの枠の「How to use」とアイコンを押すと、4コママンガがその場で開く */}
-  <div class="hero" data-manga-open>
-    <div class="sample" aria-hidden="true">
-      <p class="sample-ja" lang="ja">頭が<br />痛いです</p>
-      <p class="sample-tr">{t.sample}</p>
-    </div>
-    <ol class="steps">
-      {t.steps.map((s, i) => <li><span class="num">{i + 1}</span>{s}</li>)}
-    </ol>
-    <button type="button" class="hero-more" data-manga-open data-ga="hero_howto"><Icon name="book" size={18} /> How to use</button>
-  </div>
-  <dialog class="manga-dialog" id="manga-dialog" aria-label="How to use">
-    <button type="button" class="manga-close" data-manga-close aria-label="Close"><X size={22} /></button>
-    <HowtoManga lang={lang} lazy />
-    <a class="cta" href={`/${lang}/medicine/pharmacist/`} data-ga="manga_try_card">{t.cta} →</a>
-  </dialog>
-  <script>
-    const dlg = document.getElementById('manga-dialog') as HTMLDialogElement | null;
-    document.querySelectorAll('[data-manga-open]').forEach((el) => el.addEventListener('click', (e) => { e.stopPropagation(); dlg?.showModal(); }));
-    dlg?.querySelector('[data-manga-close]')?.addEventListener('click', () => dlg.close());
-    dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  </script>
-  <a class="cta" href={`/${lang}/medicine/pharmacist/`} data-ga="hero_try_card">{t.cta} →</a>
+  {/* 2026-12-20 ユーザー: 見本カードの枠はやめて「このサイトの使い方」ボタン1つ → 使い方ページ（マンガ）→「カードを使ってみる」 */}
+  <a class="howto-btn" href={`/${lang}/how-to-use/`} data-ga="howto_click"><Icon name="book" size={20} /> {tr(ui.howToUse, lang)} <span aria-hidden="true" class="howto-arrow">›</span></a>
   <InstallHint lang={lang} />
   {groups.map((g) => (
     <section class="tool-group">
@@ -99,23 +73,8 @@ const groups = [
 <style>
   .top-h1 { margin: 12px 0 2px; font-size: 1.25rem; font-weight: 900; line-height: 1.3; }
   .tagline { margin: 0 0 12px; color: var(--muted); font-size: 0.85rem; }
-  .smoke-link { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0 0 12px; padding: 6px 14px 6px 8px; border-radius: var(--radius); background: var(--surface); border: 2px solid var(--daily); color: var(--text); font-weight: 800; font-size: 0.95rem; text-decoration: none; }
-  .smoke-link img { flex: none; }
-  .smoke-arrow { margin-left: auto; color: var(--daily); }
-  .hero { position: relative; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: var(--text); text-decoration: none; padding: 12px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
-  .hero { cursor: pointer; }
-  .hero-more { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 44px; padding: 0 16px; border: 2px solid var(--accent); border-radius: 999px; background: #fff; color: var(--accent); font: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
-  .manga-dialog { width: min(560px, 94vw); max-height: 92vh; padding: 16px 14px 18px; border: 0; border-radius: 16px; background: var(--bg, #f5f6f8); }
-  .manga-dialog::backdrop { background: rgb(0 0 0 / 0.55); }
-  .manga-close { position: sticky; top: 0; z-index: 1; margin: 0 0 -44px auto; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.2); cursor: pointer; }
-  .sample { flex: 0 0 42%; display: flex; flex-direction: column; justify-content: center; min-height: 132px; padding: 10px 8px; border: 3px solid var(--accent); border-radius: 14px; background: #fff; color: #000; text-align: center; }
-  .sample-ja { margin: 0; font-size: 1.75rem; font-weight: 900; line-height: 1.25; }
-  .sample-tr { margin: 8px 0 0; font-size: 0.75rem; color: var(--muted); }
-  .steps { flex: 1; margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 0.85rem; line-height: 1.35; }
-  .steps li { display: flex; gap: 6px; }
-  .steps li:nth-child(2) { color: var(--accent); font-weight: 700; }
-  .num { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 0.72rem; font-weight: 700; }
-  .cta { display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 12px 0 0; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 800; font-size: 1.05rem; text-decoration: none; }
+  .howto-btn { display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0 0 4px; padding: 0 16px; border-radius: var(--radius); background: var(--surface); border: 2px solid var(--accent); color: var(--accent); font-weight: 800; text-decoration: none; }
+  .howto-arrow { margin-left: auto; font-size: 1.3rem; }
   .howto-link { display: flex; justify-content: center; align-items: center; min-height: 44px; font-size: 0.85rem; }
   .tool-group h2 { margin: 12px 0 6px; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.04em; color: var(--muted); text-transform: uppercase; }
   .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

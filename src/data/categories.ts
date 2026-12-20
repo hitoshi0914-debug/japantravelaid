@@ -4,7 +4,7 @@ import type { Lang, Localized } from '../i18n/locales';
 // 市販薬・救急ガイドのトップ（/en/medicine/）の8つのタイル。順番がそのままグリッドの並び（2列 × 4行）。
 // icon は src/components/Icon.tsx の名前（絵文字は使わない）。tone はタイルの色: 医療は赤系、日常は青系、救急は濃い赤。
 export type TileKind = 'tool' | 'category' | 'emergency';
-export type TileTone = 'medical' | 'daily' | 'emergency';
+export type TileTone = 'medical' | 'daily' | 'emergency' | 'search';
 
 export interface Tile {
   id: string;

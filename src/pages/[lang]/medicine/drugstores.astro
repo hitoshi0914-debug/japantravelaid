@@ -1,5 +1,4 @@
 ---
-import { Icon } from '../../../components/Icon';
 // 周辺のドラッグストア: Google マップの検索 URL を開くだけ（API キー不要・Google のデータは転載しない）。
 import { langPaths, type Lang } from '../../../i18n/locales';
 import Base from '../../../layouts/Base.astro';
@@ -119,16 +118,36 @@ const C = {
     taxFree: ['Muchas droguerías ofrecen compras ', 'libres de impuestos', ' con su pasaporte.'],
   },
 }[lang];
+
+// 店に着いたら → 薬剤師カード
+const A = {
+  en: { q: 'At the store?', go: 'Show the pharmacist card' },
+  ja: { q: 'お店に着いたら', go: '薬剤師にカードを見せる' },
+  'zh-tw': { q: '到店了嗎？', go: '給藥劑師看卡片' },
+  'zh-cn': { q: '到店了吗？', go: '给药剂师看卡片' },
+  ko: { q: '가게에 도착했나요?', go: '약사에게 카드 보여주기' },
+  de: { q: 'Im Geschäft?', go: 'Dem Apotheker die Karte zeigen' },
+  fr: { q: 'Au magasin ?', go: 'Montrer la carte au pharmacien' },
+  it: { q: 'Sei al negozio?', go: 'Mostra la scheda al farmacista' },
+  es: { q: '¿Ya en la tienda?', go: 'Mostrar la tarjeta al farmacéutico' },
+}[lang];
 ---
 
 <Base lang={lang} title={C.title} description={C.desc} path="medicine/drugstores/" backHref={`/${lang}/medicine/`}>
-  <h1 class="page-title"><Icon name="pin" size={26} className="title-icon" /> {C.title}</h1>
+  <h1 class="page-title"><img src="/icons/tiles/drugstores.webp" width="44" height="44" alt="" /> {C.title}</h1>
 
   <a class="map-btn" href={maps('ドラッグストア')} target="_blank" rel="noopener" data-ga="map_click" data-ga-params='{"target":"drugstore"}'>
-    {C.open} {lang !== 'ja' && <span lang="ja">ドラッグストア</span>}
+    <img src="/icons/tiles/search.webp" width="36" height="36" alt="" class="btn-art" /> {C.open} {lang !== 'ja' && <span lang="ja">ドラッグストア</span>}
   </a>
   <a class="map-btn map-btn--sub" href={maps(lang === 'ja' ? 'ドラッグストア 営業中' : 'drugstore open now')} target="_blank" rel="noopener" data-ga="map_click" data-ga-params='{"target":"drugstore_open"}'>
-    {C.openNow}
+    <img src="/icons/tiles/latenight.webp" width="36" height="36" alt="" class="btn-art" /> {C.openNow}
+  </a>
+
+  {/* 2026-12-20 ユーザー: 着いたらすぐカードを見せられる導線 */}
+  <a class="arrived" href={`/${lang}/medicine/pharmacist/`} data-ga="drugstore_to_card">
+    <img src="/icons/tiles/showcard.webp" width="56" height="56" alt="" />
+    <span><span class="arrived-q">{A.q}</span><strong>{A.go}</strong></span>
+    <span aria-hidden="true" class="arrived-arrow">›</span>
   </a>
 
   <h2>{C.kindsH}</h2>
@@ -152,7 +171,13 @@ const C = {
 </Base>
 
 <style>
-  .page-title { font-size: 1.4rem; margin: 8px 0 12px; }
+  .page-title { display: flex; align-items: center; gap: 8px; font-size: 1.4rem; margin: 8px 0 12px; }
+  .btn-art { flex: none; background: #fff; border-radius: 50%; }
+  .arrived { display: flex; align-items: center; gap: 12px; min-height: 76px; margin: 12px 0 0; padding: 10px 14px; border-radius: var(--radius); background: var(--medical-soft); border: 2px solid var(--medical); color: var(--text); text-decoration: none; }
+  .arrived > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; }
+  .arrived-q { font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+  .arrived strong { font-size: 1.1rem; }
+  .arrived-arrow { margin-left: auto; font-size: 1.6rem; color: var(--medical); }
   h2 { font-size: 1.1rem; margin: 24px 0 8px; }
   .map-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; margin-bottom: 8px; border-radius: var(--radius); background: var(--accent); color: #fff; font-weight: 800; text-decoration: none; }
   .map-btn--sub { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); }
