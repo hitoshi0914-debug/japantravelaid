@@ -397,7 +397,7 @@ export const guidesJa: Record<string, GuideJa> = {
     ],
   },
   'sim-wifi-japan': {
-    cardLabel: 'オフラインで使えるカードの使い方を見る',
+    cardLabel: '携帯ショップのカードを開く',
     title: '日本でネットにつなぐ｜eSIM・ポケット Wi-Fi・無料 Wi-Fi（訪日旅行者向け）',
     description: '日本での eSIM・プリペイド SIM・ポケット Wi-Fi の選び方、無料 Wi-Fi、電話番号が必要になる場面、電波がないときの備え。',
     h1: '日本でネットにつなぐ｜eSIM・SIM・Wi-Fi',

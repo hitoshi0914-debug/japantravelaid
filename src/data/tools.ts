@@ -70,6 +70,12 @@ export const tools: (Tile & { langs: readonly Lang[] })[] = [
     hint: { en: 'Tattoo, towel, bath rules', ja: 'タトゥー・タオル・入り方', 'zh-tw': '刺青・毛巾・入浴方式', 'zh-cn': '纹身・毛巾・入浴方式', ko: '문신・수건・입욕 방법', de: 'Tattoo, Handtuch, Baderegeln', fr: 'Tatouage, serviette, règles', it: 'Tatuaggi, asciugamano, regole', es: 'Tatuaje, toalla, normas' },
   },
   {
+    id: 'sim', kind: 'tool', icon: 'phone', tone: 'daily', path: 'sim/', langs: allLangs(),
+    short: { en: 'SIM & Wi-Fi', ja: '携帯・SIM', 'zh-tw': '手機・SIM', 'zh-cn': '手机・SIM', ko: '휴대폰・SIM', de: 'SIM & WLAN', fr: 'SIM & Wi-Fi', it: 'SIM e Wi-Fi', es: 'SIM y wifi' },
+    label: { en: 'Show at Phone Shop', ja: '携帯ショップで見せる', 'zh-tw': '給手機店看', 'zh-cn': '给手机店看', ko: '휴대폰 매장에서 보여주기', de: 'Im Handyladen zeigen', fr: 'Montrer en boutique mobile', it: 'Mostra al negozio di telefonia', es: 'Mostrar en la tienda de móviles' },
+    hint: { en: 'Tourist SIM, eSIM, no internet', ja: '旅行者SIM・eSIM・つながらない', 'zh-tw': '旅客SIM・eSIM・上不了網', 'zh-cn': '游客SIM・eSIM・上不了网', ko: '여행자 SIM・eSIM・인터넷 안 됨', de: 'Touristen-SIM, eSIM, kein Netz', fr: 'SIM touriste, eSIM, pas d’internet', it: 'SIM turistica, eSIM, niente internet', es: 'SIM turista, eSIM, sin internet' },
+  },
+  {
     id: 'lost', kind: 'tool', icon: 'shield', tone: 'daily', path: 'lost/', langs: allLangs(),
     short: { en: 'Lost or Stolen', ja: '落とし物・盗難', 'zh-tw': '遺失・遭竊', 'zh-cn': '丢失・被盗', ko: '분실・도난', de: 'Verloren / gestohlen', fr: 'Perdu ou volé', it: 'Perso o rubato', es: 'Perdido o robado' },
     label: { en: 'Lost or Stolen', ja: '落とし物・盗難（交番で見せる）', 'zh-tw': '遺失・遭竊（給派出所看）', 'zh-cn': '丢失・被盗（给派出所看）', ko: '분실・도난 (파출소에서 보여주기)', de: 'Verloren oder gestohlen', fr: 'Perdu ou volé', it: 'Perso o rubato', es: 'Perdido o robado' },
