@@ -42,6 +42,11 @@ export const tiles: Tile[] = [
     hint: { en: 'No insurance, English doctor', ja: '保険なし・英語の医師', 'zh-tw': '沒有保險・英語醫師', 'zh-cn': '没有保险・英语医生', ko: '보험 없음・영어 의사', de: 'Ohne Versicherung, Arzt mit Englisch', fr: 'Sans assurance, médecin anglophone', it: 'Senza assicurazione, medico inglese', es: 'Sin seguro, médico en inglés' },
   },
   {
+    id: 'dentist', kind: 'tool', icon: 'hospital', path: 'medicine/dentist/',
+    label: { en: 'Show at Dentist', ja: '歯医者で見せる', 'zh-tw': '給牙醫看', 'zh-cn': '给牙医看', ko: '치과에서 보여주기', de: 'Beim Zahnarzt zeigen', fr: 'Montrer au dentiste', it: 'Mostra dal dentista', es: 'Mostrar en el dentista' },
+    hint: { en: 'Toothache, lost filling', ja: '歯の痛み・取れた詰め物', 'zh-tw': '牙痛・補牙掉了', 'zh-cn': '牙疼・补牙掉了', ko: '치통・빠진 충전물', de: 'Zahnschmerzen, Füllung verloren', fr: 'Mal de dents, plombage tombé', it: 'Mal di denti, otturazione caduta', es: 'Dolor de muelas, empaste caído' },
+  },
+  {
     id: 'pain', kind: 'category', icon: 'pill', path: 'medicine/category/pain/',
     label: { en: 'Headache & Pain', 'zh-tw': '頭痛・止痛', 'zh-cn': '头痛・止痛', ko: '두통・진통', de: 'Kopfweh & Schmerzen', fr: 'Maux de tête & douleur', it: 'Mal di testa e dolore', es: 'Dolor de cabeza y dolores', ja: '頭痛・解熱鎮痛' },
     hint: { en: 'Fever, period pain', 'zh-tw': '發燒・生理痛', 'zh-cn': '发烧・生理痛', ko: '발열・생리통', de: 'Fieber, Regelschmerzen', fr: 'Fièvre, règles douloureuses', it: 'Febbre, dolori mestruali', es: 'Fiebre, dolor menstrual', ja: '発熱・生理痛' },

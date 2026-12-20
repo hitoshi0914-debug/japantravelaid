@@ -27,7 +27,11 @@ const extraSymptoms: CardChoice[] = [
 ];
 
 export const hospitalGroups: CardGroup[] = [
-  pharmacist('who'),
+  {
+    ...pharmacist('who'),
+    title: t('Who is the patient?', '診てもらう人', '진료받을 사람', '看診的人', '看病的人', 'Wer ist der Patient?', 'Qui est le patient ?', 'Chi è il paziente?', '¿Quién es el paciente?'),
+    cardHeading: '患者',
+  },
   {
     ...pharmacist('symptoms'),
     choices: [...pharmacist('symptoms').choices.filter((ch) => !notForHospital.has(ch.id)), ...extraSymptoms],
