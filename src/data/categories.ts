@@ -37,6 +37,11 @@ export const tiles: Tile[] = [
     hint: { en: 'Point-and-show card', 'zh-tw': '指示卡', 'zh-cn': '指示卡', ko: '손가락 카드', de: 'Zeigekarte', fr: 'Carte à montrer du doigt', it: 'Scheda da indicare', es: 'Tarjeta para señalar', ja: '指差しカード' },
   },
   {
+    id: 'hospital', kind: 'tool', icon: 'hospital', path: 'medicine/hospital/',
+    label: { en: 'Show at Hospital', ja: '病院の受付で見せる', 'zh-tw': '給醫院櫃台看', 'zh-cn': '给医院前台看', ko: '병원 접수에서 보여주기', de: 'Im Krankenhaus zeigen', fr: 'Montrer à l’hôpital', it: 'Mostra in ospedale', es: 'Mostrar en el hospital' },
+    hint: { en: 'No insurance, English doctor', ja: '保険なし・英語の医師', 'zh-tw': '沒有保險・英語醫師', 'zh-cn': '没有保险・英语医生', ko: '보험 없음・영어 의사', de: 'Ohne Versicherung, Arzt mit Englisch', fr: 'Sans assurance, médecin anglophone', it: 'Senza assicurazione, medico inglese', es: 'Sin seguro, médico en inglés' },
+  },
+  {
     id: 'pain', kind: 'category', icon: 'pill', path: 'medicine/category/pain/',
     label: { en: 'Headache & Pain', 'zh-tw': '頭痛・止痛', 'zh-cn': '头痛・止痛', ko: '두통・진통', de: 'Kopfweh & Schmerzen', fr: 'Maux de tête & douleur', it: 'Mal di testa e dolore', es: 'Dolor de cabeza y dolores', ja: '頭痛・解熱鎮痛' },
     hint: { en: 'Fever, period pain', 'zh-tw': '發燒・生理痛', 'zh-cn': '发烧・生理痛', ko: '발열・생리통', de: 'Fieber, Regelschmerzen', fr: 'Fièvre, règles douloureuses', it: 'Febbre, dolori mestruali', es: 'Fiebre, dolor menstrual', ja: '発熱・生理痛' },

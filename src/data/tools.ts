@@ -14,6 +14,11 @@ const card = (id: string) => tiles.find((t) => t.id === id)!;
 export const tools: (Tile & { langs: readonly Lang[] })[] = [
   // 「探す」（2026-12-20 ユーザー: 喫煙所とドラッグストアは同じ「探す」の分類。今後も増やす）
   { ...card('drugstores'), tone: 'search', langs: allLangs() },
+  {
+    id: 'hospitals', kind: 'tool', icon: 'hospital', tone: 'search', path: 'medicine/hospitals/', langs: allLangs(),
+    label: { en: 'Hospitals & Clinics', ja: '近くの病院', 'zh-tw': '附近的醫院', 'zh-cn': '附近的医院', ko: '가까운 병원', de: 'Ärzte & Kliniken', fr: 'Hôpitaux et cliniques', it: 'Ospedali e cliniche', es: 'Hospitales y clínicas' },
+    hint: { en: 'Open the map', ja: '地図を開く', 'zh-tw': '開啟地圖', 'zh-cn': '打开地图', ko: '지도 열기', de: 'Karte öffnen', fr: 'Ouvrir la carte', it: 'Apri la mappa', es: 'Abrir el mapa' },
+  },
   { ...card('pharmacist'), langs: allLangs() },
   {
     id: 'salon', kind: 'tool', icon: 'scissors', tone: 'daily', path: 'salon/', langs: allLangs(),
