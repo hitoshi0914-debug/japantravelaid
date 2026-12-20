@@ -386,6 +386,40 @@ export const cardAbout: Record<string, CardAbout> = {
       ],
     },
   },
+  sim: {
+    phrases: [
+      { ja: '旅行者用のSIMはありますか？', romaji: 'Ryokōsha-yō no shimu wa arimasu ka?', en: 'Do you have a SIM for tourists?' },
+      { ja: 'インターネットにつながりません', romaji: 'Intānetto ni tsunagarimasen', en: 'The internet does not work.' },
+      { ja: '設定をお願いできますか？', romaji: 'Settei o onegai dekimasu ka?', en: 'Could you set it up for me?' },
+      { ja: '充電器はありますか？', romaji: 'Jūdenki wa arimasu ka?', en: 'Do you have a charger?' },
+    ],
+    en: {
+      when: [
+        'You want to buy a prepaid SIM or eSIM for tourists, or rent a pocket Wi-Fi, at a phone shop, an electronics store or the airport.',
+        'Your SIM is not recognized, the eSIM QR code does not work, or you ran out of data, and you need help in Japanese.',
+        'You need a charger or cable, or your phone is broken.',
+      ],
+      tips: [
+        'Tourist SIMs and eSIMs are easiest to buy at airport counters and large electronics stores. Some phone carrier shops only sell to residents.',
+        'Check that your phone is unlocked (SIM-free) and, for an eSIM, that it supports eSIM.',
+        'Most tourist plans are data only. For calls, use internet calling apps.',
+        'Bring your passport; some shops ask for it.',
+      ],
+    },
+    ja: {
+      when: [
+        '携帯ショップ・家電量販店・空港で、旅行者用のプリペイド SIM や eSIM を買いたい、ポケット Wi-Fi を借りたいとき。',
+        'SIM が認識されない、eSIM の QR コードが使えない、データを使い切ったなどで、日本語で相談したいとき。',
+        '充電器やケーブルがほしい、スマホが壊れたとき。',
+      ],
+      tips: [
+        '旅行者用の SIM・eSIM は空港のカウンターや大型の家電量販店が買いやすいです。通信会社のショップには日本に住む人にしか売らないところもあります。',
+        'スマホが SIM フリーか、eSIM なら対応しているかを確かめておきましょう。',
+        '旅行者向けはデータ通信だけのプランが多いです。電話はネット通話アプリを使いましょう。',
+        'パスポートを持って行きましょう。求められることがあります。',
+      ],
+    },
+  },
   bus: {
     phrases: [
       { ja: '〇〇に着いたら教えてください', romaji: '... ni tsuitara oshiete kudasai', en: 'Please tell me when we reach ...' },

@@ -1,0 +1,35 @@
+---
+import SimApp from '../../../components/sim/SimApp';
+import CardAbout from '../../../components/CardAbout.astro';
+import { langPaths, type Lang } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+
+export const getStaticPaths = () => langPaths();
+const lang = Astro.params.lang as Lang;
+const C = {
+  en: {"title": "Show at the Phone Shop (SIM & Wi-Fi)", "desc": "Buy a tourist SIM or eSIM, rent pocket Wi-Fi, or fix a phone with no internet in Japan? Tap what you need and show a big Japanese card at a phone shop or electronics store. Works offline.", "lead": "Tap what you want or what is wrong, then show the card at the counter. Staff can point to a question in Japanese, and you tap your answer."},
+  ja: {"title": "携帯ショップで見せる（SIM・Wi-Fi）", "desc": "旅行者用 SIM・eSIM を買いたい、ポケット Wi-Fi を借りたい、ネットにつながらない…。希望や困りごとをタップして、大きな日本語のカードを携帯ショップ・家電量販店で見せるツール。オフラインでも使えます。", "lead": "ほしいものや困りごとをタップして、カードをカウンターで見せてください。相手は日本語の質問を指差し、こちらはタップで答えられます。"},
+  ko: {"title": "휴대폰 매장에서 보여주기 (SIM · 와이파이)", "desc": "여행자 SIM · eSIM 구입, 포켓 와이파이 대여, 인터넷이 안 될 때? 필요한 것을 누르고 큰 일본어 카드를 휴대폰 매장 · 가전 매장에 보여주세요. 오프라인에서도 작동합니다.", "lead": "원하는 것이나 문제를 누른 뒤 카운터에서 카드를 보여주세요. 직원이 일본어 질문을 가리키면 눌러서 답할 수 있어요."},
+  "zh-tw": {"title": "給手機店看（SIM・Wi-Fi）", "desc": "想買旅客用SIM・eSIM、租行動Wi-Fi，或手機上不了網？點選需求，把大字日文卡片給手機店・家電量販店看。離線也能使用。", "lead": "點選想要的東西或問題，再把卡片給櫃台看。對方用手指點日文問題，您點選回答即可。"},
+  "zh-cn": {"title": "给手机店看（SIM・Wi-Fi）", "desc": "想买游客SIM・eSIM、租随身Wi-Fi，或手机上不了网？点选需求，把大字日文卡片给手机店・家电卖场看。离线也能使用。", "lead": "点选想要的东西或问题，再把卡片给柜台看。对方用手指点日文问题，您点选回答即可。"},
+  de: {"title": "Im Handyladen zeigen (SIM & WLAN)", "desc": "Touristen-SIM oder eSIM kaufen, Pocket-WLAN mieten oder kein Internet in Japan? Tippen Sie an, was Sie brauchen, und zeigen Sie im Handyladen oder Elektronikmarkt eine große Karte auf Japanisch. Funktioniert offline.", "lead": "Tippen Sie an, was Sie möchten oder was nicht geht, und zeigen Sie die Karte am Schalter. Das Personal zeigt auf eine Frage, Sie tippen Ihre Antwort an."},
+  fr: {"title": "Montrer en boutique mobile (SIM & Wi-Fi)", "desc": "Acheter une SIM ou eSIM touriste, louer un pocket Wi-Fi ou réparer un téléphone sans internet au Japon ? Touchez votre besoin et montrez une grande carte en japonais en boutique ou magasin d’électronique. Fonctionne hors ligne.", "lead": "Touchez ce que vous voulez ou ce qui ne va pas, puis montrez la carte au comptoir. Le personnel pointe une question, vous touchez votre réponse."},
+  it: {"title": "Mostra al negozio di telefonia (SIM e Wi-Fi)", "desc": "Comprare una SIM o eSIM turistica, noleggiare un pocket Wi-Fi o niente internet in Giappone? Tocca ciò che ti serve e mostra una grande scheda in giapponese al negozio di telefonia o di elettronica. Funziona offline.", "lead": "Tocca ciò che vuoi o cosa non va, poi mostra la scheda al banco. Il personale indica una domanda e tu tocchi la risposta."},
+  es: {"title": "Mostrar en la tienda de móviles (SIM y wifi)", "desc": "¿Comprar una SIM o eSIM para turistas, alquilar un pocket wifi o el móvil sin internet en Japón? Toque lo que necesita y muestre una tarjeta grande en japonés en la tienda de móviles o de electrónica. Funciona sin conexión.", "lead": "Toque lo que quiere o lo que falla y muestre la tarjeta en el mostrador. El personal señala una pregunta y usted toca su respuesta."},
+}[lang];
+---
+
+<Base lang={lang} title={C.title} description={C.desc} path="sim/" backHref={`/${lang}/`}>
+  <h1 class="page-title"><img src="/icons/tiles/sim.webp" width="44" height="44" alt="" /> {C.title}</h1>
+  <p class="lead">{C.lead}</p>
+  {(lang === 'en' || lang === 'ja') && <p class="guide-link"><a href={`/${lang}/guide/sim-wifi-japan/`}>{lang === 'ja' ? 'このカードを使う場面 →' : 'When to use this card →'}</a></p>}
+  <SimApp client:load lang={lang} />
+  <CardAbout id="sim" lang={lang} />
+</Base>
+
+<style>
+  .guide-link { margin: -8px 0 12px; font-size: 0.85rem; }
+  .guide-link a { display: inline-flex; align-items: center; min-height: 44px; }
+  .page-title { display: flex; align-items: center; gap: 8px; font-size: 1.4rem; margin: 8px 0 4px; }
+  .lead { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+</style>

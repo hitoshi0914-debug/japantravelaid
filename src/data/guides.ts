@@ -536,8 +536,8 @@ export const guides: Guide[] = [
   },
   {
     slug: 'sim-wifi-japan',
-    card: 'how-to-use/',
-    cardLabel: 'See how the offline cards work',
+    card: 'sim/',
+    cardLabel: 'Open the phone shop card',
     title: 'Internet access in Japan: eSIM, pocket Wi-Fi and free Wi-Fi',
     description: 'Choosing between an eSIM, a prepaid SIM and pocket Wi-Fi in Japan, free Wi-Fi spots, why a phone number can matter, and how to prepare for times without signal.',
     h1: 'Staying connected in Japan: eSIM, SIM and Wi-Fi',
