@@ -14,10 +14,18 @@ const { tile, lang, compact = false } = Astro.props;
 const label = compact && tile.short ? tile.short : tile.label;
 // そのツールにこの言語のページがなければ英語版へ。
 const hrefLang = !tile.langs || tile.langs.includes(lang) ? lang : 'en';
+// 色付きのイラスト（2026-12-20 ユーザー「地味」→ Gemini で作った線画の案Cを選択）。public/icons/tiles/<id>.webp があるタイルだけ絵にする。
+const illustrated = ['pharmacist', 'medicine', 'emergency', 'salon', 'allergy', 'taxi', 'train', 'bus', 'smoking'];
+const art = illustrated.includes(tile.id) ? `/icons/tiles/${tile.id}.webp` : undefined;
+const artSize = compact ? 48 : 64;
 ---
 
 <a class:list={['tile', `tile--${tile.tone ?? 'medical'}`, { 'tile--compact': compact }]} href={`/${hrefLang}/${tile.path}`} data-ga="tile_click" data-ga-params={JSON.stringify({ tile: tile.id })}>
-  <span class="tile-pict"><Icon name={tile.icon} size={compact ? 22 : 30} strokeWidth={2} /></span>
+  {art ? (
+    <img class="tile-art" src={art} width={artSize} height={artSize} alt="" decoding="async" />
+  ) : (
+    <span class="tile-pict"><Icon name={tile.icon} size={compact ? 22 : 30} strokeWidth={2} /></span>
+  )}
   <span class="tile-text">
     <span class="tile-label">{tr(label, lang)}</span>
     {lang !== 'ja' && <span class="tile-ja" lang="ja">{label.ja}</span>}
@@ -49,6 +57,8 @@ const hrefLang = !tile.langs || tile.langs.includes(lang) ? lang : 'en';
   .tile--daily { --tone: var(--daily); --tone-soft: var(--daily-soft); }
   .tile--emergency { --tone: var(--danger); --tone-soft: var(--danger-soft); background: var(--danger-soft); border-color: var(--danger); }
   .tile-pict { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--tone-soft); color: var(--tone); flex: none; }
+  .tile-art { display: block; width: 64px; height: 64px; flex: none; object-fit: contain; }
+  .tile--compact .tile-art { width: 48px; height: 48px; }
   .tile--emergency .tile-pict { background: var(--danger); color: #fff; }
   .tile-text { display: flex; flex-direction: column; gap: 2px; }
   .tile-label { font-weight: 800; font-size: 1rem; line-height: 1.2; }
