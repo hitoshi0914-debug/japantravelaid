@@ -5,8 +5,10 @@ import type { Lang } from '../i18n/locales';
 
 interface Props {
   lang: Lang;
+  /** トップのポップアップ用: 開くまで絵を読まない */
+  lazy?: boolean;
 }
-const { lang } = Astro.props;
+const { lang, lazy = false } = Astro.props;
 
 type Copy = { title: string; caps: [string, string, string, string]; guide: string; go: string };
 const C: Record<Lang, Copy> = {
@@ -34,13 +36,13 @@ const panels: Balloon[][] = [
 ];
 ---
 
-<section class="manga" id="manga" aria-label={t.title}>
+<section class="manga" id={lazy ? undefined : 'manga'} aria-label={t.title}>
   <h2 class="manga-title">{t.title}</h2>
   <ol class="manga-list">
     {panels.map((balloons, i) => (
       <li class="panel">
         <div class="panel-art">
-          <img src={`/howto/manga/${i + 1}.webp`} width={W} height={H} alt={t.caps[i]} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+          <img src={`/howto/manga/${i + 1}.webp`} width={W} height={H} alt={t.caps[i]} loading={!lazy && i < 2 ? 'eager' : 'lazy'} decoding="async" />
           {balloons.map((x) => (
             <span
               class:list={['balloon', { 'balloon--ja': x.ja, 'balloon--big': x.big }]}
