@@ -1,6 +1,7 @@
 ---
 // TOP のタイル1枚。色付きの丸にアイコン（絵文字は使わない）。色は tone: 医療は赤系、日常は青系、救急は濃い赤。
 import type { Tile } from '../data/categories';
+import { existsSync } from 'node:fs';
 import { Icon } from './Icon';
 import { tr, type Lang } from '../i18n/locales';
 
@@ -15,8 +16,8 @@ const label = compact && tile.short ? tile.short : tile.label;
 // そのツールにこの言語のページがなければ英語版へ。
 const hrefLang = !tile.langs || tile.langs.includes(lang) ? lang : 'en';
 // 色付きのイラスト（2026-12-20 ユーザー「地味」→ Gemini で作った線画の案Cを選択）。public/icons/tiles/<id>.webp があるタイルだけ絵にする。
-const illustrated = ['pharmacist', 'medicine', 'emergency', 'salon', 'allergy', 'taxi', 'train', 'bus', 'smoking'];
-const art = illustrated.includes(tile.id) ? `/icons/tiles/${tile.id}.webp` : undefined;
+// 2026-12-20 ユーザー「画像の統一感は重要」→ 市販薬の分類・ドラッグストアも同じ絵柄に。ファイルがあるタイルは絵にする。
+const art = existsSync(`public/icons/tiles/${tile.id}.webp`) ? `/icons/tiles/${tile.id}.webp` : undefined;
 const artSize = compact ? 48 : 64;
 ---
 
@@ -55,6 +56,7 @@ const artSize = compact ? 48 : 64;
   }
   .tile:active { transform: scale(0.97); }
   .tile--daily { --tone: var(--daily); --tone-soft: var(--daily-soft); }
+  .tile--search { --tone: #1E6FB8; --tone-soft: #E3EEF9; }
   .tile--emergency { --tone: var(--danger); --tone-soft: var(--danger-soft); background: var(--danger-soft); border-color: var(--danger); }
   .tile-pict { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--tone-soft); color: var(--tone); flex: none; }
   .tile-art { display: block; width: 64px; height: 64px; flex: none; object-fit: contain; }
