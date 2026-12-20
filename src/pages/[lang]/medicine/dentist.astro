@@ -24,6 +24,7 @@ const C = {
   <h1 class="page-title"><img src="/icons/tiles/dentist.webp" width="44" height="44" alt="" /> {C.title}</h1>
   <p class="lead">{C.lead}</p>
   <p class="find"><a href={maps('歯科')} target="_blank" rel="noopener" data-ga="map_click" data-ga-params='{"target":"dentist"}'>{C.find} →</a></p>
+  {(lang === 'en' || lang === 'ja') && <p class="find"><a href={`/${lang}/guide/dentist-in-japan/`}>{lang === 'ja' ? 'このカードを使う場面 →' : 'When to use this card →'}</a></p>}
   <DentistApp client:load lang={lang} />
   <CardAbout id="dentist" lang={lang} />
 </Base>

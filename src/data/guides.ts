@@ -228,8 +228,8 @@ export const guides: Guide[] = [
   },
   {
     slug: 'sick-or-injured-in-japan',
-    card: 'medicine/emergency/',
-    cardLabel: 'Open the emergency guide',
+    card: 'medicine/hospital/',
+    cardLabel: 'Open the hospital reception card',
     medical: true,
     title: 'Going to the doctor in Japan as a tourist: what to do if you are sick or injured',
     description: 'Seeing a doctor in Japan as a tourist: when to call 119, when a clinic is enough, what to bring to a hospital in Japan, costs for visitors without Japanese insurance, and where to get help in English.',
@@ -330,8 +330,8 @@ export const guides: Guide[] = [
   },
   {
     slug: 'hotel-front-desk-japan',
-    card: 'how-to-use/',
-    cardLabel: 'See how the point-and-show cards work',
+    card: 'hotel/',
+    cardLabel: 'Open the hotel front desk card',
     title: 'Japan hotel check-in information: passport copy, times and front desk help',
     description: 'Why Japanese hotels copy your passport, check-in and check-out times, accommodation tax, luggage storage, and the many things the front desk can help visitors with.',
     h1: 'Hotels in Japan: what to expect and how the front desk can help',
@@ -376,8 +376,8 @@ export const guides: Guide[] = [
   },
   {
     slug: 'dentist-in-japan',
-    card: 'medicine/emergency/',
-    cardLabel: 'Open the emergency guide',
+    card: 'medicine/dentist/',
+    cardLabel: 'Open the dentist card',
     medical: true,
     title: 'Japanese dentist for tourists: toothache or broken tooth, emergency care',
     description: 'Need a dentist in Japan? How dental clinics work, why you should call first, emergency and holiday dental services, costs for visitors without Japanese insurance and what to bring.',
@@ -498,8 +498,8 @@ export const guides: Guide[] = [
   },
   {
     slug: 'lost-items-in-japan',
-    card: 'train/',
-    cardLabel: 'Open the station card',
+    card: 'lost/',
+    cardLabel: 'Open the lost-or-stolen card',
     title: 'Lost something in Japan? How to get it back',
     description: 'What to do if you lose your wallet, phone, passport or bag in Japan: police boxes (koban), train and taxi lost-and-found, online search and lost passports.',
     h1: 'Lost your wallet, phone or bag in Japan?',

@@ -1,0 +1,35 @@
+---
+import HotelApp from '../../../components/hotel/HotelApp';
+import CardAbout from '../../../components/CardAbout.astro';
+import { langPaths, type Lang } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+
+export const getStaticPaths = () => langPaths();
+const lang = Astro.params.lang as Lang;
+const C = {
+  en: { title: 'Show at the Hotel Front Desk', desc: 'Leave luggage, late check-out, extra towels, no hot water or a broken air conditioner? Tap your request and show a big Japanese card at a hotel or ryokan front desk in Japan. Works offline.', lead: 'Tap what you need or what is wrong, then show the card at the front desk. Staff can point to a question in Japanese, and you tap your answer.' },
+  ja: { title: 'ホテルのフロントで見せる', desc: '荷物を預けたい・チェックアウトを遅らせたい・タオルがほしい・お湯が出ない…。お願いや困りごとをタップして、大きな日本語のカードをホテル・旅館のフロントで見せるツール。オフラインでも使えます。', lead: 'お願いや困りごとをタップして、カードをフロントに見せてください。相手は日本語の質問を指差し、こちらはタップで答えられます。' },
+  ko: { title: '호텔 프런트에서 보여주기', desc: '짐 맡기기, 늦은 체크아웃, 수건 추가, 온수 · 에어컨 문제? 부탁을 누르고 큰 일본어 카드를 일본 호텔 · 료칸 프런트에 보여주세요. 오프라인에서도 작동합니다.', lead: '필요한 것이나 문제를 누른 뒤 카드를 프런트에 보여주세요. 직원이 일본어 질문을 가리키면 눌러서 답할 수 있어요.' },
+  'zh-tw': { title: '給飯店櫃台看', desc: '寄放行李、延後退房、加毛巾、沒熱水或冷氣壞了？點選需求，把大字日文卡片給日本飯店・旅館的櫃台看。離線也能使用。', lead: '點選需要的事或問題，再把卡片給櫃台看。對方用手指點日文問題，您點選回答即可。' },
+  'zh-cn': { title: '给酒店前台看', desc: '寄存行李、延迟退房、加毛巾、没热水或空调坏了？点选需求，把大字日文卡片给日本酒店・旅馆的前台看。离线也能使用。', lead: '点选需要的事或问题，再把卡片给前台看。对方用手指点日文问题，您点选回答即可。' },
+  de: { title: 'An der Hotelrezeption zeigen', desc: 'Gepäck abgeben, später auschecken, mehr Handtücher, kein warmes Wasser oder Klimaanlage kaputt? Tippen Sie Ihren Wunsch an und zeigen Sie an der Rezeption eines Hotels oder Ryokan in Japan eine große Karte auf Japanisch. Funktioniert offline.', lead: 'Tippen Sie an, was Sie brauchen oder was nicht funktioniert, und zeigen Sie die Karte an der Rezeption. Das Personal zeigt auf eine Frage, Sie tippen Ihre Antwort an.' },
+  fr: { title: 'Montrer à la réception de l’hôtel', desc: 'Laisser ses bagages, départ tardif, serviettes en plus, pas d’eau chaude ou clim en panne ? Touchez votre demande et montrez une grande carte en japonais à la réception d’un hôtel ou d’un ryokan au Japon. Fonctionne hors ligne.', lead: 'Touchez ce dont vous avez besoin ou ce qui ne va pas, puis montrez la carte à la réception. Le personnel pointe une question, vous touchez votre réponse.' },
+  it: { title: 'Mostra alla reception dell’hotel', desc: 'Lasciare i bagagli, check-out tardivo, asciugamani in più, niente acqua calda o aria condizionata rotta? Tocca la richiesta e mostra una grande scheda in giapponese alla reception di un hotel o ryokan in Giappone. Funziona offline.', lead: 'Tocca ciò che ti serve o cosa non va, poi mostra la scheda alla reception. Il personale indica una domanda e tu tocchi la risposta.' },
+  es: { title: 'Mostrar en la recepción del hotel', desc: '¿Dejar el equipaje, salir más tarde, más toallas, sin agua caliente o el aire roto? Toque su petición y muestre una tarjeta grande en japonés en la recepción de un hotel o ryokan en Japón. Funciona sin conexión.', lead: 'Toque lo que necesita o lo que falla y muestre la tarjeta en recepción. El personal señala una pregunta y usted toca su respuesta.' },
+}[lang];
+---
+
+<Base lang={lang} title={C.title} description={C.desc} path="hotel/" backHref={`/${lang}/`}>
+  <h1 class="page-title"><img src="/icons/tiles/hotel.webp" width="44" height="44" alt="" /> {C.title}</h1>
+  <p class="lead">{C.lead}</p>
+  {(lang === 'en' || lang === 'ja') && <p class="guide-link"><a href={`/${lang}/guide/hotel-front-desk-japan/`}>{lang === 'ja' ? 'このカードを使う場面 →' : 'When to use this card →'}</a></p>}
+  <HotelApp client:load lang={lang} />
+  <CardAbout id="hotel" lang={lang} />
+</Base>
+
+<style>
+  .guide-link { margin: -8px 0 12px; font-size: 0.85rem; }
+  .guide-link a { display: inline-flex; align-items: center; min-height: 44px; }
+  .page-title { display: flex; align-items: center; gap: 8px; font-size: 1.4rem; margin: 8px 0 4px; }
+  .lead { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+</style>

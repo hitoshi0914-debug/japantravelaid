@@ -202,7 +202,7 @@ export const guidesJa: Record<string, GuideJa> = {
     ],
   },
   'hotel-front-desk-japan': {
-    cardLabel: '指差しカードの使い方を見る',
+    cardLabel: 'ホテルのフロントカードを開く',
     title: '日本のホテル｜チェックインのルールとフロントで頼めること（訪日旅行者向け）',
     description: '日本のホテルがパスポートをコピーする理由、チェックイン・チェックアウトの時間、宿泊税、荷物の預かり、フロントで頼めることをまとめました。',
     h1: '日本のホテル｜知っておきたいこととフロントで頼めること',
@@ -246,7 +246,7 @@ export const guidesJa: Record<string, GuideJa> = {
     ],
   },
   'dentist-in-japan': {
-    cardLabel: '救急ガイドを開く',
+    cardLabel: '歯医者カードを開く',
     title: '旅行中の歯の痛み・歯が欠けたとき｜日本で歯医者にかかるには',
     description: '日本の歯科医院のしくみ、先に電話したほうがよい理由、休日の歯科診療、日本の保険がない旅行者の費用、持って行くものをまとめました。',
     h1: '旅行中に歯が痛い・欠けたとき｜日本で歯医者にかかるには',
@@ -361,7 +361,7 @@ export const guidesJa: Record<string, GuideJa> = {
     ],
   },
   'lost-items-in-japan': {
-    cardLabel: '駅カードを開く',
+    cardLabel: '落とし物・盗難カードを開く',
     title: '日本で落とし物・忘れ物をしたら｜取り戻す方法（訪日旅行者向け）',
     description: '日本で財布・スマホ・パスポート・かばんをなくしたときにすること。交番、電車やタクシーの忘れ物、ネットでの検索、パスポートの紛失。',
     h1: '日本で財布・スマホ・かばんをなくしたら',
@@ -475,7 +475,7 @@ export const guidesJa: Record<string, GuideJa> = {
     ],
   },
   'sick-or-injured-in-japan': {
-    cardLabel: '救急ガイドを開く',
+    cardLabel: '病院の受付カードを開く',
     title: '日本で病気・けがをしたときにすること（訪日旅行者向け）',
     description: '119 に電話するべきとき、クリニックで足りるとき、病院に持って行くもの、日本の保険がない旅行者の費用の目安、外国語で相談できる窓口をまとめました。',
     h1: '日本で病気・けがをしたときにすること',
