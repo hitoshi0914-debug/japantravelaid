@@ -6,6 +6,7 @@ import Analytics from '../../../components/Analytics.astro';
 import ConsentBanner from '../../../components/ConsentBanner.astro';
 import SmokingFinder from '../../../components/smoking/SmokingFinder';
 import { getLocale, langPaths, locales, type Lang } from '../../../i18n/locales';
+import { searchLangs } from '../../../data/tools';
 import { siteConfig } from '../../../site.config';
 import '../../../styles/smoking.css';
 
@@ -36,8 +37,9 @@ const areasLabel = { en: 'Smoking areas by city', ja: '地域から喫煙所を�
     <title>{meta.title} | {siteConfig.siteName}</title>
     <meta name="description" content={meta.description} />
     <link rel="canonical" href={url(lang)} />
-    {locales.map((l) => <link rel="alternate" hreflang={l.hreflang} href={url(l.code)} />)}
-    <link rel="alternate" hreflang="x-default" href={url('en')} />
+    {searchLangs('smoking/').includes(lang)
+      ? <>{locales.filter((l) => searchLangs('smoking/').includes(l.code)).map((l) => <link rel="alternate" hreflang={l.hreflang} href={url(l.code)} />)}<link rel="alternate" hreflang="x-default" href={url('en')} /></>
+      : <meta name="robots" content="noindex, follow" />}
     <meta name="theme-color" content="#0f766e" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />

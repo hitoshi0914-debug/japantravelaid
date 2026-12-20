@@ -21,8 +21,8 @@ const name = areaName(area, lang);
 const updated = loadSpots().generated_at.slice(0, 10);
 // 投稿者のランクは全国の投稿数で決める
 const counts = contributionCounts(loadSpots().spots);
-// 英語・日本語以外の地域ページは noindex（似たページが約300枚になるため。2026-11 AdSense「有用性の低いコンテンツ」対策）
-const indexable = spots.length >= MIN_INDEXABLE_SPOTS && (lang === 'en' || lang === 'ja');
+// 件数が少ない地域は noindex。言語ごとの noindex は Base が searchLangs で決める（en・ja・zh-tw）
+const indexable = spots.length >= MIN_INDEXABLE_SPOTS;
 
 const n = spots.length;
 // 地域ごとに確かめた「この地域について」（en・ja だけ）
@@ -32,9 +32,10 @@ const GL = lang === 'ja' ? { h: `${area.city}で吸う前に`, checked: '確認�
 const city = cityName(area, lang);
 const L = {
   en: {
+    sortNear: 'Sort this list by distance from me', walk: '{n} min walk', far: 'You are far from this area. The map shows smoking areas near you.', geoError: 'Couldn’t get your location. Please allow location access, or use the map.',
     heading: `Smoking areas in ${name} (${n})`,
-    title: `Smoking areas near me in ${name}: ${n} spots on a map`,
-    description: `Find the nearest smoking area from where you are now. ${n} public smoking areas in ${name}, Japan, with cigarette / heated-tobacco info, hours, map and walking directions.`,
+    title: `Smoking areas in ${name} (${n}): find the closest one near me on a map`,
+    description: `Find the closest smoking area from where you are now, on a map or sorted by distance. ${n} public smoking areas in ${name}, Japan, with cigarette / heated-tobacco info, hours and walking directions.`,
     lead: 'Smoking on the street is banned in many areas of Japan, and fines may apply. Please use designated smoking areas and follow the signs on site, as details may change.',
     map: 'Show on map', route: 'Directions', report: 'Report closed / wrong info', hours: 'Hours',
     allAreas: 'Browse other areas', nearMe: 'Find smoking areas near me', updated: 'Data updated',
@@ -45,9 +46,10 @@ const L = {
     ranks: { bronze: 'Bronze', silver: 'Silver', gold: 'Gold', platinum: 'Platinum', diamond: 'Diamond' },
   },
   ja: {
+    sortNear: 'この一覧を現在地から近い順に並べる', walk: '徒歩約{n}分', far: 'この地域から離れています。現在地の近くは地図で探せます。', geoError: '現在地を取得できませんでした。位置情報を許可するか、地図からお探しください。',
     heading: `${area.city}の喫煙所一覧（${n}か所）`,
-    title: `${area.city}の喫煙所${n}か所｜現在地から近い喫煙所を地図で探す`,
-    description: `現在地から一番近い喫煙所をすぐ探せます。${area.pref}${area.city}の公衆喫煙所・駅や商業施設の喫煙所 ${n} か所。紙巻きOK・加熱式のみの区別、利用時間、地図とルート案内つき。`,
+    title: `${area.city}の喫煙所${n}か所｜現在地から一番近い喫煙所を地図で探す`,
+    description: `現在地から一番近い喫煙所を、地図や近い順の一覧ですぐ探せます。${area.pref}${area.city}の公衆喫煙所・駅や商業施設の喫煙所 ${n} か所。紙巻きOK・加熱式のみの区別、利用時間、ルート案内つき。`,
     lead: '路上喫煙が禁止されている地域が多いので、指定の喫煙所をご利用ください。情報は変わることがあるため、現地の表示に従ってください。',
     map: '地図で見る', route: 'ルート案内', report: '閉鎖・間違いを報告', hours: '利用時間',
     allAreas: 'ほかの地域から探す', nearMe: '現在地から近い喫煙所を探す', updated: 'データ更新',
@@ -58,6 +60,7 @@ const L = {
     ranks: { bronze: 'ブロンズ', silver: 'シルバー', gold: 'ゴールド', platinum: 'プラチナ', diamond: 'ダイヤ' },
   },
   'zh-tw': {
+    sortNear: '依目前位置由近到遠排序', walk: '步行約{n}分鐘', far: '您離這個地區較遠，可在地圖上搜尋附近的吸菸區。', geoError: '無法取得目前位置。請允許位置存取，或使用地圖搜尋。',
     title: `${city}的吸菸區（${n} 處）`,
     description: `日本${area.pref}${area.city}的公共吸菸區及車站、商業設施吸菸室共 ${n} 處，附可吸紙菸／僅限加熱菸、開放時間、地圖與路線。`,
     lead: '日本許多地區禁止在路上吸菸，違者可能被罰款。請使用指定的吸菸區，資訊可能變更，請以現場標示為準。',
@@ -70,6 +73,7 @@ const L = {
     ranks: { bronze: '銅牌', silver: '銀牌', gold: '金牌', platinum: '白金', diamond: '鑽石' },
   },
   'zh-cn': {
+    sortNear: '按当前位置由近到远排序', walk: '步行约{n}分钟', far: '您离这个地区较远，可在地图上查找附近的吸烟区。', geoError: '无法获取当前位置。请允许位置访问，或使用地图查找。',
     title: `${city}的吸烟区（${n} 处）`,
     description: `日本${area.pref}${area.city}的公共吸烟区及车站、商业设施吸烟室共 ${n} 处，附可吸卷烟／仅限加热烟、开放时间、地图与路线。`,
     lead: '日本许多地区禁止在路上吸烟，违者可能被罚款。请使用指定的吸烟区，信息可能变更，请以现场标识为准。',
@@ -82,6 +86,7 @@ const L = {
     ranks: { bronze: '铜牌', silver: '银牌', gold: '金牌', platinum: '白金', diamond: '钻石' },
   },
   ko: {
+    sortNear: '현재 위치에서 가까운 순으로 정렬', walk: '도보 약 {n}분', far: '이 지역에서 멀리 계십니다. 지도에서 주변 흡연구역을 찾아보세요.', geoError: '현재 위치를 가져오지 못했습니다. 위치 권한을 허용하거나 지도를 이용해 주세요.',
     title: `${city} 흡연구역 (${n}곳)`,
     description: `일본 ${name}의 공공 흡연구역과 역·상업시설 흡연실 ${n}곳. 일반 담배 가능/가열식 전용 구분, 이용 시간, 지도와 길찾기 제공.`,
     lead: '일본의 많은 지역에서 길거리 흡연이 금지되어 있고 과태료가 부과될 수 있습니다. 지정된 흡연구역을 이용하시고, 정보가 바뀔 수 있으니 현장 안내를 따라 주세요.',
@@ -94,6 +99,7 @@ const L = {
     ranks: { bronze: '브론즈', silver: '실버', gold: '골드', platinum: '플래티넘', diamond: '다이아' },
   },
   de: {
+    sortNear: 'Liste nach Entfernung von mir sortieren', walk: '{n} Min. zu Fuß', far: 'Du bist weit von dieser Gegend entfernt. Die Karte zeigt Raucherbereiche in deiner Nähe.', geoError: 'Standort nicht verfügbar. Bitte erlaube den Standortzugriff oder nutze die Karte.',
     title: `Raucherbereiche in ${name} (${n})`,
     description: `${n} öffentliche Raucherbereiche in ${name}, Japan – mit Infos zu Zigaretten / Tabakerhitzern, Öffnungszeiten, Karte und Fußweg.`,
     lead: 'In vielen Gegenden Japans ist das Rauchen auf der Straße verboten, und es können Bußgelder drohen. Bitte nutze die ausgewiesenen Raucherbereiche und beachte die Hinweise vor Ort, da sich Angaben ändern können.',
@@ -106,6 +112,7 @@ const L = {
     ranks: { bronze: 'Bronze', silver: 'Silber', gold: 'Gold', platinum: 'Platin', diamond: 'Diamant' },
   },
   fr: {
+    sortNear: 'Trier la liste par distance', walk: '{n} min à pied', far: 'Vous êtes loin de ce quartier. La carte affiche les espaces fumeurs près de vous.', geoError: 'Position introuvable. Autorisez l’accès à la position ou utilisez la carte.',
     title: `Espaces fumeurs à ${name} (${n})`,
     description: `${n} espaces fumeurs publics à ${name}, Japon, avec infos cigarettes / tabac chauffé, horaires, carte et itinéraire à pied.`,
     lead: 'Fumer dans la rue est interdit dans de nombreux quartiers du Japon et peut être passible d’une amende. Utilisez les espaces fumeurs désignés et suivez les indications sur place, car les informations peuvent changer.',
@@ -118,6 +125,7 @@ const L = {
     ranks: { bronze: 'Bronze', silver: 'Argent', gold: 'Or', platinum: 'Platine', diamond: 'Diamant' },
   },
   it: {
+    sortNear: 'Ordina l’elenco per distanza da me', walk: '{n} min a piedi', far: 'Sei lontano da questa zona. La mappa mostra le aree fumatori vicino a te.', geoError: 'Impossibile ottenere la posizione. Consenti l’accesso alla posizione o usa la mappa.',
     title: `Aree fumatori a ${name} (${n})`,
     description: `${n} aree fumatori pubbliche a ${name}, Giappone, con info su sigarette / tabacco riscaldato, orari, mappa e percorso a piedi.`,
     lead: 'In molte zone del Giappone è vietato fumare per strada e si rischiano multe. Utilizza le aree fumatori designate e segui le indicazioni sul posto, perché le informazioni possono cambiare.',
@@ -130,6 +138,7 @@ const L = {
     ranks: { bronze: 'Bronzo', silver: 'Argento', gold: 'Oro', platinum: 'Platino', diamond: 'Diamante' },
   },
   es: {
+    sortNear: 'Ordenar la lista por distancia', walk: '{n} min a pie', far: 'Estás lejos de esta zona. El mapa muestra las zonas de fumadores cerca de ti.', geoError: 'No se pudo obtener tu ubicación. Permite el acceso a la ubicación o usa el mapa.',
     title: `Zonas de fumadores en ${name} (${n})`,
     description: `${n} zonas públicas para fumar en ${name}, Japón, con información sobre cigarrillos / tabaco calentado, horarios, mapa y ruta a pie.`,
     lead: 'En muchas zonas de Japón está prohibido fumar en la calle y pueden imponerse multas. Usa las zonas de fumadores designadas y sigue las indicaciones del lugar, ya que la información puede cambiar.',
@@ -147,8 +156,10 @@ const spotName = (s: Spot) => localized(s.name, spotLang(lang)) ?? L.unnamed;
 
 <Base lang={lang} title={L.title} description={L.description} path={`smoking/${area.slug}/`} backHref={`/${lang}/smoking/areas/`} noindex={!indexable}>
   <h1 class="page-title"><Icon name="cigarette" size={26} className="title-icon" /> {'heading' in L ? L.heading : L.title}</h1>
+  <a class="cta" href={`/${lang}/smoking/?locate=1`} data-ga="smoking_nearme_cta"><Icon name="pin" /> {L.nearMe}</a>
+  <button type="button" class="sort-near" id="sort-near" data-far={L.far} data-error={L.geoError} data-walk={L.walk}>{L.sortNear}</button>
+  <p class="geo-msg" id="geo-msg" hidden></p>
   <p class="lead">{L.lead}</p>
-  <a class="cta" href={`/${lang}/smoking/`}><Icon name="pin" /> {L.nearMe}</a>
 
   {guide && G && (
     <section class="guide">
@@ -167,8 +178,8 @@ const spotName = (s: Spot) => localized(s.name, spotLang(lang)) ?? L.unnamed;
       const report = reportUrl(s.id);
       const address = localized(s.address, spotLang(lang));
       return (
-        <li class="spot">
-          <h2>{spotName(s)}</h2>
+        <li class="spot" data-lat={s.lat} data-lng={s.lng}>
+          <h2>{spotName(s)} <span class="dist" hidden></span></h2>
           {address && <p class="addr">{address}</p>}
           <p class="tags">
             <span>{L.types[s.type]}</span>
@@ -190,11 +201,60 @@ const spotName = (s: Spot) => localized(s.name, spotLang(lang)) ?? L.unnamed;
     })}
   </ol>
 
+  <a class="cta" href={`/${lang}/smoking/?locate=1`} data-ga="smoking_nearme_cta"><Icon name="pin" /> {L.nearMe}</a>
   <p class="more"><a href={`/${lang}/smoking/areas/`}>{L.allAreas} →</a></p>
   <p class="credit">{L.updated}: {updated} · © OpenStreetMap contributors (ODbL) · Geolonia 住所データ (CC BY 4.0)</p>
 </Base>
 
+<script>
+  // 「近い順に並べる」: 現在地を取って一覧を距離順に並べ替え、距離と徒歩の目安を出す（地図を開かずに済むように）
+  const btn = document.getElementById('sort-near') as HTMLButtonElement | null;
+  const msg = document.getElementById('geo-msg');
+  const list = document.querySelector<HTMLOListElement>('ol.spots');
+  const FAR_M = 5000;
+  const show = (text: string) => { if (msg) { msg.textContent = text; msg.hidden = false; } };
+  const meters = (a: [number, number], b: [number, number]) => {
+    const r = Math.PI / 180;
+    const x = (b[1] - a[1]) * r * Math.cos(((a[0] + b[0]) / 2) * r);
+    const y = (b[0] - a[0]) * r;
+    return Math.sqrt(x * x + y * y) * 6371000;
+  };
+  btn?.addEventListener('click', () => {
+    if (!list || !('geolocation' in navigator)) return show(btn.dataset.error ?? '');
+    btn.disabled = true;
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        btn.disabled = false;
+        const me: [number, number] = [p.coords.latitude, p.coords.longitude];
+        const items = [...list.querySelectorAll<HTMLLIElement>('li.spot')].map((li) => ({ li, d: meters(me, [Number(li.dataset.lat), Number(li.dataset.lng)]) }));
+        items.sort((a, b) => a.d - b.d);
+        for (const { li, d } of items) {
+          const dist = li.querySelector<HTMLElement>('.dist');
+          if (dist) {
+            const m = d < 1000 ? `${Math.round(d / 10) * 10}m` : `${(d / 1000).toFixed(1)}km`;
+            const min = Math.max(1, Math.round(d / 80));
+            const walk = (btn.dataset.walk ?? '').replace('{n}', String(min));
+            dist.textContent = d < FAR_M ? `${m} · ${walk}` : m;
+            dist.hidden = false;
+          }
+          list.appendChild(li);
+        }
+        if (msg) msg.hidden = true;
+        if (items.length && items[0].d > FAR_M) show(btn.dataset.far ?? '');
+        else list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.('event', 'smoking_sort_near', { far: items.length > 0 && items[0].d > FAR_M });
+      },
+      () => { btn.disabled = false; show(btn.dataset.error ?? ''); },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+    );
+  });
+</script>
+
 <style>
+  .sort-near { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin: -6px 0 12px; border-radius: var(--radius); border: 2px solid #0f766e; background: var(--surface); color: #0f766e; font: inherit; font-weight: 700; cursor: pointer; }
+  .sort-near:disabled { opacity: 0.6; }
+  .geo-msg { margin: -4px 0 12px; font-size: 0.85rem; color: var(--muted); }
+  .dist { font-size: 0.8rem; font-weight: 700; color: #0f766e; white-space: nowrap; }
   .page-title { font-size: 1.35rem; margin: 8px 0 4px; }
   .lead { color: var(--muted); font-size: 0.88rem; }
   .cta { display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 12px 0 16px; border-radius: var(--radius); background: #0f766e; color: #fff; font-weight: 800; text-decoration: none; }

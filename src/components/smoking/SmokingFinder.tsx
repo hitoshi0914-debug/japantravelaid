@@ -585,13 +585,14 @@ export default function SmokingFinder({ pageLang }: Props) {
   const [position, setPosition] = useState<[number, number] | null>(null);
   const [geo, setGeo] = useState<GeoState>('idle');
   const [focusId, setFocusId] = useState<string | null>(null);
-  // 最初はトップ（名前・説明・言語・探すボタン）だけ。ボタンを押すか ?spot= で来たら地図を出す。
+  // 最初はトップ（名前・説明・言語・探すボタン）だけ。ボタンを押すか ?spot= / ?locate=1 で来たら地図を出す。
   const [started, setStarted] = useState(false);
   const [online, setOnline] = useState(true);
   const t = T[pageLang];
 
   useEffect(() => {
-    const spotParam = new URLSearchParams(location.search).get('spot');
+    const params = new URLSearchParams(location.search);
+    const spotParam = params.get('spot');
     if (spotParam) setFocusId(spotParam);
     setOnline(navigator.onLine);
     const on = () => setOnline(true);
@@ -606,6 +607,8 @@ export default function SmokingFinder({ pageLang }: Props) {
       /* 保存できない環境でも動く */
     }
     if (spotParam) setStarted(true);
+    // 地域ページの「現在地から一番近い喫煙所を探す」から来たら、開始画面を飛ばしてすぐ現在地を取る
+    else if (params.get('locate') === '1') start();
     return () => {
       removeEventListener('online', on);
       removeEventListener('offline', off);

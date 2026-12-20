@@ -54,6 +54,14 @@ export const tools: (Tile & { langs: readonly Lang[] })[] = [
 
 
 /** 言語の後ろのパス（例: "medicine/pharmacist/"）のページが生成される言語。 */
+// Google に登録する言語（それ以外の言語のページは残したまま noindex・サイトマップ外・hreflang なし）。
+// 2026-12-20 ユーザー決定「言語を一時的に減らす」: Search Console で検索から来ていたのは英語・日本語と、
+// 繁体字中国語（台湾・香港の旅行者）の喫煙所ページだけだったので、そこだけ残す。AdSense に通ったら戻すか見直す。
+export function searchLangs(path: string): readonly Lang[] {
+  const langs = langsForPath(path).filter((l) => l === 'en' || l === 'ja' || (l === 'zh-tw' && path.startsWith('smoking/')));
+  return langs;
+}
+
 export function langsForPath(path: string): readonly Lang[] {
   // カードの説明ページ（/en/guide/）は英語だけ
   if (path.startsWith('guide/')) return ['en', 'ja'];
