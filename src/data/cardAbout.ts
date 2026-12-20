@@ -250,6 +250,40 @@ export const cardAbout: Record<string, CardAbout> = {
       ],
     },
   },
+  dentist: {
+    phrases: [
+      { ja: '歯が痛いです', romaji: 'Ha ga itai desu', en: 'I have a toothache.' },
+      { ja: '詰め物が取れました', romaji: 'Tsumemono ga toremashita', en: 'My filling came out.' },
+      { ja: '応急処置だけお願いします', romaji: 'Ōkyū shochi dake onegai shimasu', en: 'Only emergency treatment, please.' },
+      { ja: '痛いです。少し止めてください', romaji: 'Itai desu. Sukoshi tomete kudasai', en: 'It hurts. Please stop for a moment.' },
+    ],
+    en: {
+      when: [
+        'You get a toothache, a swollen gum, a broken tooth or a lost filling or crown while traveling, and the dental staff do not speak English.',
+        'You want to say which tooth (upper or lower, left or right), since when, and that you only want emergency treatment because you are leaving Japan soon.',
+        'In the chair, you want to say “it hurts” or “please stop”, or answer questions about X-rays and anesthesia by pointing.',
+      ],
+      tips: [
+        'Japan has many small dental clinics (歯科). Most work by appointment, so calling ahead or asking your hotel to call saves waiting.',
+        'Treatment in Japan often takes several visits. If you are leaving soon, say so first and ask for temporary treatment only.',
+        'Without Japanese insurance you pay the full cost. Ask about the price before treatment and keep the receipt for your insurance.',
+        'The card only passes on what you tap; the dentist decides the treatment. For a serious injury to the face or jaw, call 119.',
+      ],
+    },
+    ja: {
+      when: [
+        '旅行中に歯が痛い・歯ぐきが腫れた・歯が欠けた・詰め物が取れたが、歯科医院の人に英語が通じないとき。',
+        'どの歯か（上下・左右）、いつからか、もうすぐ帰国するので応急処置だけにしてほしいことを伝えたいとき。',
+        '診察台の上で「痛い」「少し止めて」と伝えたい、レントゲンや麻酔について指差しで答えたいとき。',
+      ],
+      tips: [
+        '日本には小さな歯科医院がたくさんあります。予約制が多いので、事前に電話するかホテルの人に頼むと待ち時間が減ります。',
+        '日本の歯の治療は何回か通うことが多いです。帰国が近いなら最初に伝えて、応急処置だけをお願いしましょう。',
+        '日本の保険がないと全額自己負担です。治療の前に費用を聞き、保険のために領収書をもらいましょう。',
+        'カードはタップした内容を伝えるだけで、治療は歯科医師が決めます。顔やあごの大きなけがは119番へ。',
+      ],
+    },
+  },
   bus: {
     phrases: [
       { ja: '〇〇に着いたら教えてください', romaji: '... ni tsuitara oshiete kudasai', en: 'Please tell me when we reach ...' },

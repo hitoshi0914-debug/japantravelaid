@@ -1,0 +1,36 @@
+---
+import DentistApp from '../../../components/dentist/DentistApp';
+import CardAbout from '../../../components/CardAbout.astro';
+import { langPaths, type Lang } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+
+export const getStaticPaths = () => langPaths();
+const lang = Astro.params.lang as Lang;
+const maps = (q: string) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+const C = {
+  en: { title: 'Show at the Dentist', desc: 'Toothache, a broken tooth or a lost filling while traveling in Japan? Tap what is wrong and show a big Japanese card at a dental clinic. Works offline.', lead: 'Tap what is wrong and where, then show the card at reception and in the chair. Staff can point to a question in Japanese, and you tap your answer.', find: 'Find dentists near me' },
+  ja: { title: '歯医者で見せる', desc: '旅行中の歯の痛み・欠けた歯・取れた詰め物…。症状と場所をタップして、大きな日本語のカードを歯科医院で見せるツール。オフラインでも使えます。', lead: '困っていることと場所をタップして、受付と診察台でカードを見せてください。相手は日本語の質問を指差し、こちらはタップで答えられます。', find: '近くの歯医者を探す' },
+  ko: { title: '치과에서 보여주기', desc: '여행 중 치통, 깨진 이, 빠진 충전물? 증상을 누르고 큰 일본어 카드를 치과에서 보여주세요. 오프라인에서도 작동합니다.', lead: '증상과 위치를 누른 뒤 접수처와 진료 의자에서 카드를 보여주세요. 직원이 일본어 질문을 가리키면 눌러서 답할 수 있어요.', find: '가까운 치과 찾기' },
+  'zh-tw': { title: '給牙醫看', desc: '在日本旅行時牙痛、牙齒缺角、補牙掉了？點選症狀，把大字日文卡片給牙科診所看。離線也能使用。', lead: '點選症狀和位置，在櫃台和診療椅上出示卡片。對方用手指點日文問題，您點選回答即可。', find: '尋找附近的牙醫' },
+  'zh-cn': { title: '给牙医看', desc: '在日本旅行时牙疼、牙齿缺角、补牙掉了？点选症状，把大字日文卡片给牙科诊所看。离线也能使用。', lead: '点选症状和位置，在前台和诊疗椅上出示卡片。对方用手指点日文问题，您点选回答即可。', find: '查找附近的牙医' },
+  de: { title: 'Beim Zahnarzt zeigen', desc: 'Zahnschmerzen, abgebrochener Zahn oder Füllung verloren auf Reisen in Japan? Tippen Sie an, was los ist, und zeigen Sie in der Zahnarztpraxis eine große Karte auf Japanisch. Funktioniert offline.', lead: 'Tippen Sie an, was los ist und wo, und zeigen Sie die Karte an der Anmeldung und auf dem Stuhl. Das Personal zeigt auf eine Frage, Sie tippen Ihre Antwort an.', find: 'Zahnärzte in der Nähe finden' },
+  fr: { title: 'Montrer chez le dentiste', desc: 'Mal de dents, dent cassée ou plombage tombé en voyage au Japon ? Touchez votre problème et montrez une grande carte en japonais au cabinet dentaire. Fonctionne hors ligne.', lead: 'Touchez le problème et l’endroit, puis montrez la carte à l’accueil et au fauteuil. Le personnel pointe une question, vous touchez votre réponse.', find: 'Trouver un dentiste proche' },
+  it: { title: 'Mostra dal dentista', desc: 'Mal di denti, dente rotto o otturazione caduta in viaggio in Giappone? Tocca il problema e mostra una grande scheda in giapponese allo studio dentistico. Funziona offline.', lead: 'Tocca il problema e dove, poi mostra la scheda all’accettazione e sulla poltrona. Il personale indica una domanda e tu tocchi la risposta.', find: 'Trova un dentista vicino' },
+  es: { title: 'Mostrar en el dentista', desc: '¿Dolor de muelas, un diente roto o un empaste caído de viaje por Japón? Toque el problema y muestre una tarjeta grande en japonés en la clínica dental. Funciona sin conexión.', lead: 'Toque el problema y dónde, y muestre la tarjeta en recepción y en el sillón. El personal señala una pregunta y usted toca su respuesta.', find: 'Buscar dentistas cercanos' },
+}[lang];
+---
+
+<Base lang={lang} title={C.title} description={C.desc} path="medicine/dentist/" backHref={`/${lang}/medicine/`}>
+  <h1 class="page-title"><img src="/icons/tiles/dentist.webp" width="44" height="44" alt="" /> {C.title}</h1>
+  <p class="lead">{C.lead}</p>
+  <p class="find"><a href={maps('歯科')} target="_blank" rel="noopener" data-ga="map_click" data-ga-params='{"target":"dentist"}'>{C.find} →</a></p>
+  <DentistApp client:load lang={lang} />
+  <CardAbout id="dentist" lang={lang} />
+</Base>
+
+<style>
+  .page-title { display: flex; align-items: center; gap: 8px; font-size: 1.4rem; margin: 8px 0 4px; }
+  .lead { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; }
+  .find { margin: 0 0 12px; font-size: 0.9rem; }
+  .find a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+</style>
