@@ -416,8 +416,8 @@ export const guides: Guide[] = [
   },
   {
     slug: 'convenience-stores-japan',
-    card: 'allergy/',
-    cardLabel: 'Open the allergy & diet card',
+    card: 'konbini/',
+    cardLabel: 'Open the convenience store card',
     title: 'Konbini in Japan: a visitor’s guide to convenience stores',
     description: 'What you can do at a Japanese konbini: food, ATMs that take foreign cards, paying, sending luggage, toilets, rubbish, and how to check ingredients if you have allergies.',
     h1: 'Japanese convenience stores: what you can do there',

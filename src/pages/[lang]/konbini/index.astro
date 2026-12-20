@@ -1,0 +1,35 @@
+---
+import KonbiniApp from '../../../components/konbini/KonbiniApp';
+import CardAbout from '../../../components/CardAbout.astro';
+import { langPaths, type Lang } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+
+export const getStaticPaths = () => langPaths();
+const lang = Astro.params.lang as Lang;
+const C = {
+  en: { title: 'Show at the Convenience Store & Send Luggage', desc: 'Heat it up, no bag, top up your IC card, or send your suitcase to the airport? Tap what you need and show a big Japanese card at a Japanese convenience store. Works offline.', lead: 'Tap what you need at the register or for sending luggage, then show the card to the staff. They can point to a question in Japanese, and you tap your answer.' },
+  ja: { title: 'コンビニで見せる・荷物を送る', desc: '温めてほしい・袋はいらない・ICカードのチャージ・空港へスーツケースを送りたい…。お願いをタップして、大きな日本語のカードをコンビニの店員さんに見せるツール。オフラインでも使えます。', lead: 'レジでのお願いや荷物の送り方をタップして、カードを店員さんに見せてください。相手は日本語の質問を指差し、こちらはタップで答えられます。' },
+  ko: { title: '편의점에서 보여주기 · 짐 보내기', desc: '데워 주세요, 봉투 필요 없어요, IC카드 충전, 공항으로 캐리어 보내기? 부탁을 누르고 큰 일본어 카드를 일본 편의점 점원에게 보여주세요. 오프라인에서도 작동합니다.', lead: '계산대에서의 부탁이나 짐 보내기를 누른 뒤 카드를 점원에게 보여주세요. 점원이 일본어 질문을 가리키면 눌러서 답할 수 있어요.' },
+  'zh-tw': { title: '給便利商店店員看・寄行李', desc: '要加熱、不用袋子、IC卡儲值、把行李箱寄到機場？點選需求，把大字日文卡片給日本便利商店的店員看。離線也能使用。', lead: '點選在收銀台的需求或寄行李的事，再把卡片給店員看。對方用手指點日文問題，您點選回答即可。' },
+  'zh-cn': { title: '给便利店店员看・寄行李', desc: '要加热、不用袋子、IC卡充值、把行李箱寄到机场？点选需求，把大字日文卡片给日本便利店的店员看。离线也能使用。', lead: '点选在收银台的需求或寄行李的事，再把卡片给店员看。对方用手指点日文问题，您点选回答即可。' },
+  de: { title: 'Im Konbini zeigen & Gepäck schicken', desc: 'Aufwärmen, keine Tüte, IC-Karte aufladen oder den Koffer zum Flughafen schicken? Tippen Sie Ihren Wunsch an und zeigen Sie im japanischen Konbini eine große Karte auf Japanisch. Funktioniert offline.', lead: 'Tippen Sie an, was Sie an der Kasse oder für den Gepäckversand brauchen, und zeigen Sie die Karte. Das Personal zeigt auf eine Frage, Sie tippen Ihre Antwort an.' },
+  fr: { title: 'Montrer au konbini et envoyer ses bagages', desc: 'Réchauffer, pas de sac, recharger la carte IC ou envoyer sa valise à l’aéroport ? Touchez votre demande et montrez une grande carte en japonais dans une supérette au Japon. Fonctionne hors ligne.', lead: 'Touchez ce qu’il vous faut à la caisse ou pour envoyer des bagages, puis montrez la carte. Le personnel pointe une question, vous touchez votre réponse.' },
+  it: { title: 'Mostra al konbini e spedisci i bagagli', desc: 'Scaldare, niente sacchetto, ricaricare la carta IC o spedire la valigia all’aeroporto? Tocca la richiesta e mostra una grande scheda in giapponese in un minimarket giapponese. Funziona offline.', lead: 'Tocca ciò che ti serve alla cassa o per spedire i bagagli, poi mostra la scheda. Il personale indica una domanda e tu tocchi la risposta.' },
+  es: { title: 'Mostrar en el konbini y enviar equipaje', desc: '¿Calentar, sin bolsa, recargar la tarjeta IC o enviar la maleta al aeropuerto? Toque su petición y muestre una tarjeta grande en japonés en una tienda de conveniencia de Japón. Funciona sin conexión.', lead: 'Toque lo que necesita en la caja o para enviar equipaje y muestre la tarjeta. El personal señala una pregunta y usted toca su respuesta.' },
+}[lang];
+---
+
+<Base lang={lang} title={C.title} description={C.desc} path="konbini/" backHref={`/${lang}/`}>
+  <h1 class="page-title"><img src="/icons/tiles/konbini.webp" width="44" height="44" alt="" /> {C.title}</h1>
+  <p class="lead">{C.lead}</p>
+  {(lang === 'en' || lang === 'ja') && <p class="guide-link"><a href={`/${lang}/guide/convenience-stores-japan/`}>{lang === 'ja' ? 'このカードを使う場面 →' : 'When to use this card →'}</a></p>}
+  <KonbiniApp client:load lang={lang} />
+  <CardAbout id="konbini" lang={lang} />
+</Base>
+
+<style>
+  .guide-link { margin: -8px 0 12px; font-size: 0.85rem; }
+  .guide-link a { display: inline-flex; align-items: center; min-height: 44px; }
+  .page-title { display: flex; align-items: center; gap: 8px; font-size: 1.4rem; margin: 8px 0 4px; }
+  .lead { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+</style>

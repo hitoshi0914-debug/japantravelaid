@@ -318,6 +318,40 @@ export const cardAbout: Record<string, CardAbout> = {
       ],
     },
   },
+  konbini: {
+    phrases: [
+      { ja: '温めてください', romaji: 'Atatamete kudasai', en: 'Please heat it up.' },
+      { ja: '袋はいりません', romaji: 'Fukuro wa irimasen', en: 'No bag, thank you.' },
+      { ja: '空港へ荷物を送りたいです', romaji: 'Kūkō e nimotsu o okuritai desu', en: 'I want to send luggage to the airport.' },
+      { ja: 'トイレを借りてもいいですか？', romaji: 'Toire o karite mo ii desu ka?', en: 'May I use the toilet?' },
+    ],
+    en: {
+      when: [
+        'At the register, staff ask quick questions (heat it up? a bag? chopsticks? a point card?) and you want to answer by pointing.',
+        'You want to top up your IC card with cash, pay with your phone, or find an ATM that takes foreign cards.',
+        'You want to send your suitcase to the airport or your next hotel, or pick up a package, and need help with the shipping form.',
+      ],
+      tips: [
+        'Bags cost a few yen in Japan, so staff will ask whether you need one.',
+        'Many convenience stores can send luggage by home-delivery service (宅配便). For the airport, send it at least two days before your flight.',
+        'Write the airport and terminal or the hotel address on the card; copying the Japanese from your booking is easiest.',
+        'Age checks for alcohol and tobacco are done by tapping the screen at the register.',
+      ],
+    },
+    ja: {
+      when: [
+        'レジで「温めますか」「袋は」「お箸は」「ポイントカードは」と聞かれ、指差しで答えたいとき。',
+        'ICカードに現金でチャージしたい、スマホで払いたい、海外のカードが使える ATM を探したいとき。',
+        'スーツケースを空港や次のホテルへ送りたい、荷物を受け取りたいが、送り状の書き方がわからないとき。',
+      ],
+      tips: [
+        '日本ではレジ袋が有料なので、袋が要るか聞かれます。',
+        '多くのコンビニで宅配便が送れます。空港へは飛行機の2日前までに送りましょう。',
+        'カードに空港とターミナル、またはホテルの住所を書きましょう。予約の日本語をコピーすると確実です。',
+        'お酒・たばこの年齢確認は、レジの画面をタッチして行います。',
+      ],
+    },
+  },
   bus: {
     phrases: [
       { ja: '〇〇に着いたら教えてください', romaji: '... ni tsuitara oshiete kudasai', en: 'Please tell me when we reach ...' },

@@ -283,7 +283,7 @@ export const guidesJa: Record<string, GuideJa> = {
     ],
   },
   'convenience-stores-japan': {
-    cardLabel: 'アレルギー・食事制限カードを開く',
+    cardLabel: 'コンビニカードを開く',
     title: '日本のコンビニの使い方（訪日旅行者向け）',
     description: '日本のコンビニでできること: 食べ物、海外カードが使える ATM、支払い、荷物の発送、トイレ、ごみ、アレルギーがある人の原材料の確かめ方。',
     h1: '日本のコンビニでできること',
