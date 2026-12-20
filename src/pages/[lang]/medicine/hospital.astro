@@ -1,5 +1,4 @@
 ---
-import { Icon } from '../../../components/Icon';
 import HospitalApp from '../../../components/hospital/HospitalApp';
 import CardAbout from '../../../components/CardAbout.astro';
 import { langPaths, type Lang } from '../../../i18n/locales';
@@ -26,7 +25,7 @@ const C = {
   description={C.desc}
   path="medicine/hospital/" backHref={`/${lang}/medicine/`}
 >
-  <h1 class="page-title"><Icon name="hospital" size={26} className="title-icon" /> {C.title}</h1>
+  <h1 class="page-title"><img src="/icons/tiles/hospital.webp" width="44" height="44" alt="" /> {C.title}</h1>
   <p class="lead">{C.lead}</p>
   {(lang === 'en' || lang === 'ja') && <p class="guide-link"><a href={`/${lang}/medicine/hospitals/#flow`}>{lang === 'ja' ? '日本で病院にかかる流れ →' : 'How seeing a doctor in Japan works →'}</a></p>}
   <HospitalApp client:load lang={lang} />
@@ -36,6 +35,6 @@ const C = {
 <style>
   .guide-link { margin: -8px 0 12px; font-size: 0.85rem; }
   .guide-link a { display: inline-flex; align-items: center; min-height: 44px; }
-  .page-title { font-size: 1.4rem; margin: 8px 0 4px; }
+  .page-title { display: flex; align-items: center; gap: 8px; font-size: 1.4rem; margin: 8px 0 4px; }
   .lead { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
 </style>
