@@ -182,6 +182,40 @@ export const cardAbout: Record<string, CardAbout> = {
       ],
     },
   },
+  hospital: {
+    phrases: [
+      { ja: '英語が話せる医師はいますか？', romaji: 'Eigo ga hanaseru ishi wa imasu ka?', en: 'Is there a doctor who speaks English?' },
+      { ja: '日本の保険はありません', romaji: 'Nihon no hoken wa arimasen', en: 'I do not have Japanese health insurance.' },
+      { ja: 'クレジットカードは使えますか？', romaji: 'Kurejitto kādo wa tsukaemasu ka?', en: 'Can I pay by credit card?' },
+      { ja: '診断書と領収書をください', romaji: 'Shindansho to ryōshūsho o kudasai', en: 'Please give me a medical certificate and a receipt.' },
+    ],
+    en: {
+      when: [
+        'You arrive at the reception desk of a clinic or hospital and the staff do not speak English.',
+        'You want to tell them your symptoms and since when, that you have no Japanese insurance, and that you need documents for a travel insurance claim.',
+        'Staff ask about insurance, your passport or the medical questionnaire (問診票) and you want to answer by pointing.',
+      ],
+      tips: [
+        'Bring your passport and, if you have it, your travel insurance details. Reception usually asks for both.',
+        'Without Japanese insurance you pay the full cost yourself, and some hospitals charge visitors more. Ask about the cost first if you are worried.',
+        'Smaller clinics often accept cash only. Carry enough yen, or ask before you are seen.',
+        'The card only passes on what you tap. It does not diagnose anything. If someone is seriously ill or injured, call 119.',
+      ],
+    },
+    ja: {
+      when: [
+        'クリニックや病院の受付に着いたが、受付の人に英語が通じないとき。',
+        '症状といつからか、日本の保険がないこと、旅行保険の請求用の書類がほしいことを伝えたいとき。',
+        '保険証・パスポート・問診票について聞かれ、指差しで答えたいとき。',
+      ],
+      tips: [
+        'パスポートと、あれば海外旅行保険の情報を持って行きましょう。受付でたいてい両方聞かれます。',
+        '日本の保険がないと全額自己負担で、旅行者には割増の料金を設定している病院もあります。心配なら先に費用を聞きましょう。',
+        '小さなクリニックは現金だけのことが多いです。円を多めに持つか、診察の前に確かめましょう。',
+        'カードはタップした内容を伝えるだけで、診断はしません。重い病気やけがのときは119番へ。',
+      ],
+    },
+  },
   bus: {
     phrases: [
       { ja: '〇〇に着いたら教えてください', romaji: '... ni tsuitara oshiete kudasai', en: 'Please tell me when we reach ...' },

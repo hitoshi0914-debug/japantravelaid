@@ -1,0 +1,398 @@
+---
+// 近くの病院・クリニック: ドラッグストアのページと同じく Google マップの検索 URL を開くだけ（API キー不要・Google のデータは転載しない）。
+// 2026-12-20 ユーザー: 「探す」に病院・クリニック → 交番の順で足す。中身のある説明文と、着いたら見せるカード（病院の受付カード）への導線を付ける。
+// 診断・治療の推奨にあたる表現は書かない（受診の流れ・窓口の種類・連絡先だけ）。
+import { existsSync } from 'node:fs';
+import { Icon } from '../../../components/Icon';
+import { langPaths, type Lang } from '../../../i18n/locales';
+import Base from '../../../layouts/Base.astro';
+
+export const getStaticPaths = () => langPaths();
+const lang = Astro.params.lang as Lang;
+const maps = (q: string) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+// JNTO「具合が悪くなったときに役立つガイド」（外国語対応の医療機関の検索）
+const JNTO = 'https://www.jnto.go.jp/emergency/eng/mi_guide.html';
+// JNTO の訪日外国人向けコールセンター（24時間・英中韓）
+const HOTLINE = '050-3816-2787';
+
+type Kind = [ja: string, name: string, text: string];
+type Text = {
+  title: string; desc: string; lead: string;
+  open: string; night: string; jnto: string;
+  kindsH: string; clinic: Kind; big: Kind; nightCenter: Kind; er: Kind;
+  signsH: string; signsLead: string; signs: [ja: string, text: string][];
+  flowH: string; flow: [h: string, text: string][];
+  helpH: string; hotline: string; hotlineNote: string; n7119: string; n119: string;
+};
+
+const C: Record<Lang, Text> = {
+  en: {
+    title: 'Hospitals & Clinics Near Me in Japan',
+    desc: 'Find the closest hospital or clinic in Japan from where you are now, see how a visit works without Japanese insurance, and show a Japanese card at reception.',
+    lead: 'Open the map to find clinics near you. When you get there, show the reception card so staff understand you right away.',
+    open: 'Open hospitals & clinics near me', night: 'Night & holiday emergency clinics', jnto: 'Clinics with English support (JNTO)',
+    kindsH: 'Where to go',
+    clinic: ['クリニック・医院', 'Clinic', 'Small doctor’s offices in most neighborhoods. The usual first stop for colds, fever, stomach trouble or small injuries. Closed on some afternoons, Sundays and holidays.'],
+    big: ['病院（大きな病院）', 'Large hospital', 'Big hospitals mainly see patients referred by a clinic. Without a referral letter you may pay an extra fee (often ¥7,000 or more) and wait a long time.'],
+    nightCenter: ['休日夜間急患センター', 'Night & holiday emergency clinic', 'Run by the city for nights, weekends and holidays when clinics are closed. Check the hours before you go.'],
+    er: ['救急車 119', 'Ambulance', 'If someone cannot move, has trouble breathing, has chest pain or is badly hurt, call 119. The ambulance itself is free.'],
+    signsH: 'What the signs mean',
+    signsLead: 'Clinics show the kinds of care they offer on their sign. These words help you pick the right door.',
+    signs: [
+      ['内科', 'Internal medicine: colds, fever, stomach'], ['外科', 'Surgery: cuts and wounds'], ['整形外科', 'Orthopedics: bones, joints, sprains'],
+      ['皮膚科', 'Dermatology: skin, rashes, bites'], ['耳鼻咽喉科', 'Ear, nose and throat'], ['眼科', 'Eyes'],
+      ['小児科', 'Children'], ['歯科', 'Dentist'],
+    ],
+    flowH: 'How seeing a doctor in Japan works',
+    flow: [
+      ['Check the hours', 'Clinics often close for lunch and on Sundays and holidays. Calling ahead is best; if you cannot speak Japanese, ask your hotel to call.'],
+      ['At reception', 'Show your passport. Say you have no Japanese insurance, or that you have travel insurance. This is where the reception card helps.'],
+      ['Fill in the questionnaire', 'You will get a form (問診票) about your symptoms, allergies and medicines. Staff can help if you point.'],
+      ['See the doctor', 'Wait until your name or number is called. Translation apps are widely accepted in exam rooms.'],
+      ['Pay and get medicine', 'Without Japanese insurance you pay the full cost. Small clinics are often cash only. Ask for a receipt and a medical certificate for your insurance claim. If you get a prescription, take it to a pharmacy (調剤薬局).'],
+    ],
+    helpH: 'Phone help',
+    hotline: 'Japan Visitor Hotline (JNTO)', hotlineNote: '24 hours, English, Chinese and Korean. Can help you find a hospital.',
+    n7119: 'Not sure whether to call an ambulance? In some areas you can call #7119 for advice (Japanese).',
+    n119: 'Emergency: ambulance and fire',
+  },
+  ja: {
+    title: '近くの病院・クリニック',
+    desc: '現在地から一番近い病院・クリニックを地図で探せます。日本の保険がない旅行者の受診の流れと、受付で見せる日本語カードも。',
+    lead: '地図で近くのクリニックを探し、着いたら受付カードを見せれば、すぐに用件が伝わります。',
+    open: '近くの病院・クリニックを開く', night: '休日・夜間の急患センター', jnto: '外国語対応の医療機関（JNTO）',
+    kindsH: 'どこに行くか',
+    clinic: ['クリニック・医院', 'クリニック', '街のあちこちにある小さな診療所。かぜ・発熱・おなかの不調・小さなけがなら、まずここ。午後休診や日曜・祝日休みが多い。'],
+    big: ['病院（大きな病院）', '大きな病院', '主にクリニックから紹介された人を診ます。紹介状がないと追加の料金（7,000円以上のことが多い）がかかり、待ち時間も長くなりがち。'],
+    nightCenter: ['休日夜間急患センター', '急患センター', 'クリニックが閉まっている夜・土日・祝日に市などが開いている窓口。行く前に受付時間を確かめましょう。'],
+    er: ['救急車 119', '救急車', '動けない・息が苦しい・胸が痛い・大けがのときは119番へ。救急車そのものは無料です。'],
+    signsH: '看板の言葉',
+    signsLead: 'クリニックは看板に診療科を出しています。旅行者に伝えるときの目安です。',
+    signs: [
+      ['内科', 'かぜ・発熱・おなか'], ['外科', '切り傷・けが'], ['整形外科', '骨・関節・ねんざ'],
+      ['皮膚科', '皮膚・かぶれ・虫刺され'], ['耳鼻咽喉科', '耳・鼻・のど'], ['眼科', '目'],
+      ['小児科', '子ども'], ['歯科', '歯'],
+    ],
+    flowH: '日本で病院にかかる流れ',
+    flow: [
+      ['受付時間を確かめる', '昼休みや日曜・祝日は休みのことが多いです。できれば事前に電話を。日本語が話せなければホテルの人に頼みましょう。'],
+      ['受付', 'パスポートを見せ、日本の保険がないこと・海外旅行保険があることを伝えます。ここで受付カードが役に立ちます。'],
+      ['問診票を書く', '症状・アレルギー・飲んでいる薬を書く用紙（問診票）を渡されます。指差しで手伝ってもらえます。'],
+      ['診察', '名前か番号を呼ばれるまで待ちます。診察室で翻訳アプリを使うのもふつうです。'],
+      ['支払いと薬', '日本の保険がないと全額自己負担。小さなクリニックは現金だけのことが多いです。保険の請求用に領収書と診断書をもらいましょう。処方せんが出たら調剤薬局へ。'],
+    ],
+    helpH: '電話で相談',
+    hotline: 'Japan Visitor Hotline（JNTO）', hotlineNote: '24時間・英語・中国語・韓国語。病院探しも手伝ってくれます。',
+    n7119: '救急車を呼ぶか迷ったら、地域によっては #7119 で相談できます（日本語）。',
+    n119: '救急車・消防',
+  },
+  'zh-tw': {
+    title: '附近的醫院・診所',
+    desc: '從目前位置尋找最近的日本醫院或診所，了解沒有日本保險時的就醫流程，並在櫃台出示日文卡片。',
+    lead: '用地圖尋找附近的診所，到了之後出示櫃台卡片，對方馬上就能明白。',
+    open: '開啟附近的醫院・診所', night: '假日・夜間急診中心', jnto: '提供外語服務的醫療機構（JNTO）',
+    kindsH: '該去哪裡',
+    clinic: ['クリニック・医院', '診所', '每個街區都有的小型診所。感冒、發燒、腸胃不適或小傷，通常先來這裡。下午、週日和假日常休診。'],
+    big: ['病院（大きな病院）', '大醫院', '主要看由診所轉介的病人。沒有轉介信可能要付額外費用（常見7,000日圓以上），也要等很久。'],
+    nightCenter: ['休日夜間急患センター', '假日夜間急診中心', '由市政府等在診所休息的夜間、週末和假日開設。去之前請確認受理時間。'],
+    er: ['救急車 119', '救護車', '無法行動、呼吸困難、胸痛或重傷時請撥119。救護車本身免費。'],
+    signsH: '招牌上的字',
+    signsLead: '診所的招牌會寫出看診科別，可以幫您找到對的地方。',
+    signs: [
+      ['内科', '內科：感冒・發燒・腸胃'], ['外科', '外科：割傷・外傷'], ['整形外科', '骨科：骨頭・關節・扭傷'],
+      ['皮膚科', '皮膚科：皮膚・紅疹・蚊蟲咬傷'], ['耳鼻咽喉科', '耳鼻喉科'], ['眼科', '眼科'],
+      ['小児科', '小兒科'], ['歯科', '牙科'],
+    ],
+    flowH: '在日本看病的流程',
+    flow: [
+      ['確認看診時間', '診所常在午休、週日和假日休息。最好先打電話；不會說日語可請飯店人員幫忙。'],
+      ['櫃台', '出示護照，告知沒有日本保險或有旅遊保險。這時櫃台卡片就派上用場。'],
+      ['填寫問診表', '會拿到一張填寫症狀、過敏和用藥的表格（問診票）。用手指點，工作人員會協助。'],
+      ['看診', '等候叫名字或號碼。在診間使用翻譯App很常見。'],
+      ['付款與領藥', '沒有日本保險需全額自費。小診所常只收現金。請索取收據和診斷書以便申請保險理賠。有處方箋就到調劑藥局（調剤薬局）領藥。'],
+    ],
+    helpH: '電話諮詢',
+    hotline: 'Japan Visitor Hotline（JNTO）', hotlineNote: '24小時，英語・中文・韓語，也能協助尋找醫院。',
+    n7119: '不確定要不要叫救護車時，部分地區可撥 #7119 諮詢（日語）。',
+    n119: '救護車・消防',
+  },
+  'zh-cn': {
+    title: '附近的医院・诊所',
+    desc: '从当前位置查找最近的日本医院或诊所，了解没有日本保险时的就医流程，并在前台出示日文卡片。',
+    lead: '用地图查找附近的诊所，到了之后出示前台卡片，对方马上就能明白。',
+    open: '打开附近的医院・诊所', night: '节假日・夜间急诊中心', jnto: '提供外语服务的医疗机构（JNTO）',
+    kindsH: '该去哪里',
+    clinic: ['クリニック・医院', '诊所', '每个街区都有的小型诊所。感冒、发烧、肠胃不适或小伤，通常先来这里。下午、周日和节假日常休诊。'],
+    big: ['病院（大きな病院）', '大医院', '主要接诊由诊所转诊的病人。没有转诊信可能要付额外费用（常见7,000日元以上），也要等很久。'],
+    nightCenter: ['休日夜間急患センター', '节假日夜间急诊中心', '由市政府等在诊所休息的夜间、周末和节假日开设。去之前请确认受理时间。'],
+    er: ['救急車 119', '救护车', '无法行动、呼吸困难、胸痛或重伤时请拨打119。救护车本身免费。'],
+    signsH: '招牌上的字',
+    signsLead: '诊所的招牌会写出就诊科室，可以帮您找到对的地方。',
+    signs: [
+      ['内科', '内科：感冒・发烧・肠胃'], ['外科', '外科：割伤・外伤'], ['整形外科', '骨科：骨头・关节・扭伤'],
+      ['皮膚科', '皮肤科：皮肤・皮疹・蚊虫叮咬'], ['耳鼻咽喉科', '耳鼻喉科'], ['眼科', '眼科'],
+      ['小児科', '儿科'], ['歯科', '牙科'],
+    ],
+    flowH: '在日本看病的流程',
+    flow: [
+      ['确认就诊时间', '诊所常在午休、周日和节假日休息。最好先打电话；不会说日语可请酒店人员帮忙。'],
+      ['前台', '出示护照，告知没有日本保险或有旅游保险。这时前台卡片就派上用场。'],
+      ['填写问诊表', '会拿到一张填写症状、过敏和用药的表格（問診票）。用手指点，工作人员会协助。'],
+      ['就诊', '等候叫名字或号码。在诊室使用翻译App很常见。'],
+      ['付款与取药', '没有日本保险需全额自费。小诊所常只收现金。请索取收据和诊断书以便申请保险理赔。有处方就到调剂药局（調剤薬局）取药。'],
+    ],
+    helpH: '电话咨询',
+    hotline: 'Japan Visitor Hotline（JNTO）', hotlineNote: '24小时，英语・中文・韩语，也能协助查找医院。',
+    n7119: '不确定要不要叫救护车时，部分地区可拨打 #7119 咨询（日语）。',
+    n119: '救护车・消防',
+  },
+  ko: {
+    title: '가까운 병원 · 클리닉',
+    desc: '지금 위치에서 가장 가까운 일본 병원이나 클리닉을 찾고, 일본 보험 없이 진료받는 흐름과 접수처에서 보여줄 일본어 카드를 확인하세요.',
+    lead: '지도로 가까운 클리닉을 찾고, 도착하면 접수 카드를 보여주세요. 바로 전달됩니다.',
+    open: '가까운 병원 · 클리닉 열기', night: '휴일 · 야간 응급진료센터', jnto: '외국어 지원 의료기관 (JNTO)',
+    kindsH: '어디로 갈까',
+    clinic: ['クリニック・医院', '클리닉', '동네마다 있는 작은 의원. 감기, 발열, 배탈, 가벼운 상처라면 보통 여기부터. 오후 휴진, 일요일 · 공휴일 휴진이 많습니다.'],
+    big: ['病院（大きな病院）', '큰 병원', '주로 클리닉에서 소개받은 환자를 봅니다. 소개장이 없으면 추가 요금(보통 7,000엔 이상)이 들고 오래 기다릴 수 있습니다.'],
+    nightCenter: ['休日夜間急患センター', '휴일 야간 응급진료센터', '클리닉이 닫는 밤 · 주말 · 공휴일에 시 등이 운영합니다. 가기 전에 접수 시간을 확인하세요.'],
+    er: ['救急車 119', '구급차', '움직일 수 없거나 숨쉬기 힘들거나 가슴이 아프거나 크게 다쳤다면 119에 전화하세요. 구급차 자체는 무료입니다.'],
+    signsH: '간판의 말',
+    signsLead: '클리닉 간판에는 진료과가 적혀 있습니다. 맞는 곳을 고르는 데 도움이 됩니다.',
+    signs: [
+      ['内科', '내과: 감기 · 발열 · 배'], ['外科', '외과: 베인 상처 · 외상'], ['整形外科', '정형외과: 뼈 · 관절 · 삠'],
+      ['皮膚科', '피부과: 피부 · 발진 · 벌레 물림'], ['耳鼻咽喉科', '이비인후과'], ['眼科', '안과'],
+      ['小児科', '소아과'], ['歯科', '치과'],
+    ],
+    flowH: '일본에서 병원에 가는 흐름',
+    flow: [
+      ['진료 시간 확인', '점심시간, 일요일 · 공휴일은 쉬는 곳이 많습니다. 가능하면 미리 전화하고, 일본어가 어렵다면 호텔에 부탁하세요.'],
+      ['접수', '여권을 보여주고 일본 보험이 없다는 것, 여행자 보험이 있다는 것을 알립니다. 이때 접수 카드가 도움이 됩니다.'],
+      ['문진표 작성', '증상 · 알레르기 · 복용 중인 약을 적는 용지(問診票)를 받습니다. 손으로 가리키면 도와줍니다.'],
+      ['진료', '이름이나 번호를 부를 때까지 기다립니다. 진료실에서 번역 앱을 쓰는 것도 흔합니다.'],
+      ['결제와 약', '일본 보험이 없으면 전액 본인 부담입니다. 작은 클리닉은 현금만 받는 경우가 많습니다. 보험 청구용 영수증과 진단서를 받으세요. 처방전이 나오면 조제약국(調剤薬局)으로 가세요.'],
+    ],
+    helpH: '전화 상담',
+    hotline: 'Japan Visitor Hotline (JNTO)', hotlineNote: '24시간, 영어 · 중국어 · 한국어. 병원 찾기도 도와줍니다.',
+    n7119: '구급차를 부를지 망설여지면, 일부 지역에서는 #7119로 상담할 수 있습니다(일본어).',
+    n119: '구급차 · 소방',
+  },
+  de: {
+    title: 'Ärzte & Kliniken in der Nähe',
+    desc: 'Finden Sie die nächste Arztpraxis oder Klinik in Japan, erfahren Sie, wie ein Arztbesuch ohne japanische Versicherung abläuft, und zeigen Sie an der Anmeldung eine Karte auf Japanisch.',
+    lead: 'Öffnen Sie die Karte, um Praxen in Ihrer Nähe zu finden. Zeigen Sie dort die Anmeldekarte, damit man Sie sofort versteht.',
+    open: 'Ärzte & Kliniken in der Nähe öffnen', night: 'Notdienst nachts & an Feiertagen', jnto: 'Kliniken mit Fremdsprachen (JNTO)',
+    kindsH: 'Wohin gehen?',
+    clinic: ['クリニック・医院', 'Arztpraxis', 'Kleine Praxen in fast jedem Viertel. Die übliche erste Anlaufstelle bei Erkältung, Fieber, Magenproblemen oder kleinen Verletzungen. Oft nachmittags, sonntags und an Feiertagen geschlossen.'],
+    big: ['病院（大きな病院）', 'Großes Krankenhaus', 'Große Krankenhäuser behandeln vor allem Überweisungen. Ohne Überweisung kann eine Zusatzgebühr (oft ab 7.000 ¥) anfallen, und die Wartezeit ist lang.'],
+    nightCenter: ['休日夜間急患センター', 'Notdienstzentrum', 'Von der Stadt betrieben, nachts, am Wochenende und an Feiertagen, wenn Praxen geschlossen sind. Prüfen Sie vorher die Zeiten.'],
+    er: ['救急車 119', 'Rettungswagen', 'Bei Bewegungsunfähigkeit, Atemnot, Brustschmerzen oder schweren Verletzungen 119 anrufen. Der Rettungswagen selbst ist kostenlos.'],
+    signsH: 'Was auf den Schildern steht',
+    signsLead: 'Praxen zeigen ihre Fachrichtungen auf dem Schild. Diese Wörter helfen bei der Wahl.',
+    signs: [
+      ['内科', 'Innere Medizin: Erkältung, Fieber, Magen'], ['外科', 'Chirurgie: Schnitte, Wunden'], ['整形外科', 'Orthopädie: Knochen, Gelenke, Verstauchungen'],
+      ['皮膚科', 'Dermatologie: Haut, Ausschlag, Stiche'], ['耳鼻咽喉科', 'HNO'], ['眼科', 'Augen'],
+      ['小児科', 'Kinder'], ['歯科', 'Zahnarzt'],
+    ],
+    flowH: 'So läuft ein Arztbesuch in Japan ab',
+    flow: [
+      ['Zeiten prüfen', 'Praxen schließen oft mittags sowie sonntags und an Feiertagen. Rufen Sie am besten vorher an oder bitten Sie Ihr Hotel darum.'],
+      ['Anmeldung', 'Zeigen Sie Ihren Reisepass und sagen Sie, dass Sie keine japanische Versicherung bzw. eine Reiseversicherung haben. Hier hilft die Anmeldekarte.'],
+      ['Fragebogen', 'Sie erhalten einen Bogen (問診票) zu Beschwerden, Allergien und Medikamenten. Das Personal hilft durch Zeigen.'],
+      ['Arztgespräch', 'Warten Sie, bis Ihr Name oder Ihre Nummer aufgerufen wird. Übersetzungs-Apps sind im Sprechzimmer üblich.'],
+      ['Bezahlen & Medikamente', 'Ohne japanische Versicherung zahlen Sie alles selbst. Kleine Praxen nehmen oft nur Bargeld. Lassen Sie sich Quittung und Attest für die Versicherung geben. Mit Rezept geht es zur Apotheke (調剤薬局).'],
+    ],
+    helpH: 'Hilfe am Telefon',
+    hotline: 'Japan Visitor Hotline (JNTO)', hotlineNote: '24 Stunden, Englisch, Chinesisch und Koreanisch. Hilft auch bei der Suche nach einem Krankenhaus.',
+    n7119: 'Unsicher, ob ein Rettungswagen nötig ist? In manchen Regionen berät #7119 (Japanisch).',
+    n119: 'Notruf: Rettungsdienst und Feuerwehr',
+  },
+  fr: {
+    title: 'Hôpitaux et cliniques à proximité',
+    desc: 'Trouvez l’hôpital ou la clinique la plus proche au Japon, découvrez comment se passe une consultation sans assurance japonaise et montrez une carte en japonais à l’accueil.',
+    lead: 'Ouvrez la carte pour trouver une clinique près de vous. Sur place, montrez la carte d’accueil pour être compris tout de suite.',
+    open: 'Ouvrir les hôpitaux et cliniques proches', night: 'Urgences de nuit et jours fériés', jnto: 'Cliniques avec langues étrangères (JNTO)',
+    kindsH: 'Où aller',
+    clinic: ['クリニック・医院', 'Clinique', 'Petits cabinets présents dans presque chaque quartier. Le premier recours habituel pour un rhume, de la fièvre, des maux de ventre ou une petite blessure. Souvent fermés certains après-midi, le dimanche et les jours fériés.'],
+    big: ['病院（大きな病院）', 'Grand hôpital', 'Les grands hôpitaux reçoivent surtout des patients adressés par une clinique. Sans lettre, des frais supplémentaires (souvent 7 000 ¥ ou plus) et une longue attente sont possibles.'],
+    nightCenter: ['休日夜間急患センター', 'Centre d’urgences de nuit et fériés', 'Géré par la ville la nuit, le week-end et les jours fériés quand les cliniques sont fermées. Vérifiez les horaires avant d’y aller.'],
+    er: ['救急車 119', 'Ambulance', 'Si une personne ne peut pas bouger, respire mal, a mal à la poitrine ou est gravement blessée, appelez le 119. L’ambulance est gratuite.'],
+    signsH: 'Ce que disent les enseignes',
+    signsLead: 'Les cliniques affichent leurs spécialités sur l’enseigne. Ces mots aident à choisir.',
+    signs: [
+      ['内科', 'Médecine générale : rhume, fièvre, ventre'], ['外科', 'Chirurgie : coupures, plaies'], ['整形外科', 'Orthopédie : os, articulations, entorses'],
+      ['皮膚科', 'Dermatologie : peau, rougeurs, piqûres'], ['耳鼻咽喉科', 'ORL'], ['眼科', 'Yeux'],
+      ['小児科', 'Enfants'], ['歯科', 'Dentiste'],
+    ],
+    flowH: 'Comment se passe une consultation au Japon',
+    flow: [
+      ['Vérifier les horaires', 'Les cliniques ferment souvent à midi, le dimanche et les jours fériés. Mieux vaut appeler avant, ou demander à votre hôtel.'],
+      ['À l’accueil', 'Montrez votre passeport et dites que vous n’avez pas d’assurance japonaise ou que vous avez une assurance voyage. C’est là que la carte d’accueil aide.'],
+      ['Le questionnaire', 'On vous donne un formulaire (問診票) sur vos symptômes, allergies et médicaments. Le personnel aide en montrant du doigt.'],
+      ['La consultation', 'Attendez que l’on appelle votre nom ou numéro. Les applis de traduction sont courantes en consultation.'],
+      ['Payer et les médicaments', 'Sans assurance japonaise, vous payez la totalité. Les petites cliniques n’acceptent souvent que les espèces. Demandez un reçu et un certificat médical pour l’assurance. Avec une ordonnance, allez dans une pharmacie (調剤薬局).'],
+    ],
+    helpH: 'Aide par téléphone',
+    hotline: 'Japan Visitor Hotline (JNTO)', hotlineNote: '24 h/24, anglais, chinois et coréen. Aide aussi à trouver un hôpital.',
+    n7119: 'Vous hésitez à appeler une ambulance ? Dans certaines régions, le #7119 donne des conseils (en japonais).',
+    n119: 'Urgences : ambulance et pompiers',
+  },
+  it: {
+    title: 'Ospedali e cliniche vicini',
+    desc: 'Trova l’ospedale o la clinica più vicina in Giappone, scopri come funziona una visita senza assicurazione giapponese e mostra una scheda in giapponese all’accettazione.',
+    lead: 'Apri la mappa per trovare una clinica vicina. Quando arrivi, mostra la scheda per l’accettazione e ti capiranno subito.',
+    open: 'Apri ospedali e cliniche vicini', night: 'Guardia medica notturna e festiva', jnto: 'Cliniche con lingue straniere (JNTO)',
+    kindsH: 'Dove andare',
+    clinic: ['クリニック・医院', 'Clinica', 'Piccoli ambulatori in quasi ogni quartiere. Il primo posto dove andare per raffreddore, febbre, mal di pancia o piccole ferite. Spesso chiusi alcuni pomeriggi, la domenica e nei festivi.'],
+    big: ['病院（大きな病院）', 'Grande ospedale', 'I grandi ospedali visitano soprattutto pazienti inviati da una clinica. Senza lettera di invio può esserci un costo extra (spesso 7.000 ¥ o più) e una lunga attesa.'],
+    nightCenter: ['休日夜間急患センター', 'Guardia medica', 'Gestita dal comune di notte, nel weekend e nei festivi quando le cliniche sono chiuse. Controlla gli orari prima di andare.'],
+    er: ['救急車 119', 'Ambulanza', 'Se qualcuno non riesce a muoversi, respira a fatica, ha dolore al petto o è gravemente ferito, chiama il 119. L’ambulanza è gratuita.'],
+    signsH: 'Cosa dicono le insegne',
+    signsLead: 'Le cliniche indicano le specialità sull’insegna. Queste parole aiutano a scegliere.',
+    signs: [
+      ['内科', 'Medicina interna: raffreddore, febbre, stomaco'], ['外科', 'Chirurgia: tagli e ferite'], ['整形外科', 'Ortopedia: ossa, articolazioni, distorsioni'],
+      ['皮膚科', 'Dermatologia: pelle, eruzioni, punture'], ['耳鼻咽喉科', 'Otorinolaringoiatria'], ['眼科', 'Occhi'],
+      ['小児科', 'Pediatria'], ['歯科', 'Dentista'],
+    ],
+    flowH: 'Come funziona una visita medica in Giappone',
+    flow: [
+      ['Controlla gli orari', 'Le cliniche chiudono spesso a pranzo, la domenica e nei festivi. Meglio telefonare prima o chiedere all’hotel.'],
+      ['All’accettazione', 'Mostra il passaporto e di’ che non hai l’assicurazione giapponese o che hai un’assicurazione di viaggio. Qui aiuta la scheda.'],
+      ['Il questionario', 'Riceverai un modulo (問診票) su sintomi, allergie e farmaci. Il personale ti aiuta indicando.'],
+      ['La visita', 'Aspetta che chiamino il tuo nome o numero. Le app di traduzione sono comuni in ambulatorio.'],
+      ['Pagamento e farmaci', 'Senza assicurazione giapponese paghi l’intero costo. Le piccole cliniche spesso accettano solo contanti. Chiedi ricevuta e certificato medico per l’assicurazione. Con una ricetta vai in farmacia (調剤薬局).'],
+    ],
+    helpH: 'Aiuto al telefono',
+    hotline: 'Japan Visitor Hotline (JNTO)', hotlineNote: '24 ore su 24, inglese, cinese e coreano. Aiuta anche a trovare un ospedale.',
+    n7119: 'Non sai se chiamare l’ambulanza? In alcune zone puoi chiamare il #7119 per un consiglio (in giapponese).',
+    n119: 'Emergenze: ambulanza e vigili del fuoco',
+  },
+  es: {
+    title: 'Hospitales y clínicas cercanos',
+    desc: 'Encuentre el hospital o la clínica más cercana en Japón, sepa cómo es una consulta sin seguro japonés y muestre una tarjeta en japonés en recepción.',
+    lead: 'Abra el mapa para encontrar una clínica cercana. Al llegar, muestre la tarjeta de recepción y le entenderán enseguida.',
+    open: 'Abrir hospitales y clínicas cercanos', night: 'Urgencias nocturnas y festivas', jnto: 'Clínicas con idiomas extranjeros (JNTO)',
+    kindsH: 'Adónde ir',
+    clinic: ['クリニック・医院', 'Clínica', 'Pequeños consultorios en casi todos los barrios. El primer lugar habitual para resfriados, fiebre, problemas de estómago o heridas leves. Suelen cerrar algunas tardes, domingos y festivos.'],
+    big: ['病院（大きな病院）', 'Hospital grande', 'Los hospitales grandes atienden sobre todo a pacientes derivados por una clínica. Sin carta de derivación puede haber un cargo extra (a menudo 7.000 ¥ o más) y una larga espera.'],
+    nightCenter: ['休日夜間急患センター', 'Centro de urgencias nocturnas y festivas', 'Lo gestiona la ciudad por la noche, fines de semana y festivos, cuando las clínicas cierran. Compruebe el horario antes de ir.'],
+    er: ['救急車 119', 'Ambulancia', 'Si alguien no puede moverse, le cuesta respirar, tiene dolor en el pecho o está gravemente herido, llame al 119. La ambulancia es gratuita.'],
+    signsH: 'Qué dicen los letreros',
+    signsLead: 'Las clínicas muestran sus especialidades en el letrero. Estas palabras ayudan a elegir.',
+    signs: [
+      ['内科', 'Medicina interna: resfriado, fiebre, estómago'], ['外科', 'Cirugía: cortes y heridas'], ['整形外科', 'Traumatología: huesos, articulaciones, esguinces'],
+      ['皮膚科', 'Dermatología: piel, sarpullido, picaduras'], ['耳鼻咽喉科', 'Otorrinolaringología'], ['眼科', 'Ojos'],
+      ['小児科', 'Pediatría'], ['歯科', 'Dentista'],
+    ],
+    flowH: 'Cómo es ir al médico en Japón',
+    flow: [
+      ['Compruebe el horario', 'Las clínicas suelen cerrar al mediodía, los domingos y festivos. Mejor llamar antes o pedírselo al hotel.'],
+      ['En recepción', 'Muestre su pasaporte y diga que no tiene seguro japonés o que tiene seguro de viaje. Aquí ayuda la tarjeta de recepción.'],
+      ['El cuestionario', 'Le darán un formulario (問診票) sobre síntomas, alergias y medicamentos. El personal le ayuda señalando.'],
+      ['La consulta', 'Espere a que digan su nombre o número. Las apps de traducción son habituales en la consulta.'],
+      ['Pago y medicinas', 'Sin seguro japonés paga el total. Las clínicas pequeñas a menudo solo aceptan efectivo. Pida recibo y certificado médico para el seguro. Con receta, vaya a una farmacia (調剤薬局).'],
+    ],
+    helpH: 'Ayuda por teléfono',
+    hotline: 'Japan Visitor Hotline (JNTO)', hotlineNote: '24 horas, inglés, chino y coreano. También ayuda a encontrar un hospital.',
+    n7119: '¿No sabe si llamar a una ambulancia? En algunas zonas puede llamar al #7119 para consultar (en japonés).',
+    n119: 'Emergencias: ambulancia y bomberos',
+  },
+};
+const T = C[lang];
+
+// 着いたら → 病院の受付カード
+const A = {
+  en: { q: 'At the reception desk?', go: 'Show the hospital reception card' },
+  ja: { q: '受付に着いたら', go: '受付にカードを見せる' },
+  'zh-tw': { q: '到櫃台了嗎？', go: '給醫院櫃台看卡片' },
+  'zh-cn': { q: '到前台了吗？', go: '给医院前台看卡片' },
+  ko: { q: '접수처에 도착했나요?', go: '병원 접수 카드 보여주기' },
+  de: { q: 'An der Anmeldung?', go: 'Die Anmeldekarte zeigen' },
+  fr: { q: 'À l’accueil ?', go: 'Montrer la carte d’accueil' },
+  it: { q: 'All’accettazione?', go: 'Mostra la scheda per l’accettazione' },
+  es: { q: '¿Ya en recepción?', go: 'Mostrar la tarjeta de recepción' },
+}[lang];
+// 線画イラスト（C案）がまだなければ lucide のアイコン
+const art = existsSync('public/icons/tiles/hospitals.webp');
+const kinds = [T.clinic, T.big, T.nightCenter, T.er];
+---
+
+<Base lang={lang} title={T.title} description={T.desc} path="medicine/hospitals/" backHref={`/${lang}/`}>
+  <h1 class="page-title">{art ? <img src="/icons/tiles/hospitals.webp" width="44" height="44" alt="" /> : <Icon name="hospital" size={30} />} {T.title}</h1>
+  <p class="lead">{T.lead}</p>
+
+  <a class="map-btn" href={maps(lang === 'ja' ? '病院 クリニック' : '病院 クリニック hospital clinic')} target="_blank" rel="noopener" data-ga="map_click" data-ga-params='{"target":"hospital"}'>
+    <img src="/icons/tiles/search.webp" width="36" height="36" alt="" class="btn-art" /> {T.open}
+  </a>
+  <a class="map-btn map-btn--sub" href={maps('休日夜間急患センター')} target="_blank" rel="noopener" data-ga="map_click" data-ga-params='{"target":"hospital_night"}'>
+    <img src="/icons/tiles/latenight.webp" width="36" height="36" alt="" class="btn-art" /> {T.night}
+  </a>
+  <a class="map-btn map-btn--sub" href={JNTO} target="_blank" rel="noopener" data-ga="map_click" data-ga-params='{"target":"hospital_jnto"}'>
+    {T.jnto}
+  </a>
+
+  <a class="arrived" href={`/${lang}/medicine/hospital/`} data-ga="hospital_to_card">
+    <img src="/icons/tiles/showcard.webp" width="56" height="56" alt="" />
+    <span><span class="arrived-q">{A.q}</span><strong>{A.go}</strong></span>
+    <span aria-hidden="true" class="arrived-arrow">›</span>
+  </a>
+
+  <h2>{T.kindsH}</h2>
+  <div class="kinds">
+    {kinds.map(([ja, name, text], i) => (
+      <div class:list={['kind', { er: i === 3 }]}>
+        <p class="kind-ja" lang="ja">{ja}</p>
+        <p>{lang !== 'ja' && <><strong>{name}</strong> — </>}{text}</p>
+      </div>
+    ))}
+  </div>
+
+  <h2>{T.signsH}</h2>
+  <p class="note">{T.signsLead}</p>
+  <dl class="signs">
+    {T.signs.map(([ja, text]) => <div><dt lang="ja">{ja}</dt><dd>{text}</dd></div>)}
+  </dl>
+
+  <h2 id="flow">{T.flowH}</h2>
+  <ol class="flow">
+    {T.flow.map(([h, text]) => <li><strong>{h}</strong><span>{text}</span></li>)}
+  </ol>
+
+  <h2>{T.helpH}</h2>
+  <ul class="help">
+    <li><a href={`tel:${HOTLINE.replace(/-/g, '')}`} class="tel">{HOTLINE}</a> <strong>{T.hotline}</strong><br /><span class="note">{T.hotlineNote}</span></li>
+    {/* 119 は誤タップ防止でボタンにしない（電話ボタンはページ下の帯だけ、2026-12-20 ユーザー） */}
+    <li><span class="num">119</span> <strong>{T.n119}</strong></li>
+    <li class="note">{T.n7119}</li>
+  </ul>
+</Base>
+
+<style>
+  .page-title { display: flex; align-items: center; gap: 8px; font-size: 1.4rem; margin: 8px 0 4px; }
+  .lead { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+  .note { color: var(--muted); font-size: 0.85rem; margin: 0 0 8px; }
+  .btn-art { flex: none; background: #fff; border-radius: 50%; }
+  .map-btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; margin-bottom: 8px; padding: 0 12px; border-radius: var(--radius); background: var(--accent); color: #fff; font-weight: 800; text-decoration: none; text-align: center; }
+  .map-btn--sub { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); }
+  .arrived { display: flex; align-items: center; gap: 12px; min-height: 76px; margin: 12px 0 0; padding: 10px 14px; border-radius: var(--radius); background: var(--medical-soft); border: 2px solid var(--medical); color: var(--text); text-decoration: none; }
+  .arrived > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; }
+  .arrived-q { font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+  .arrived strong { font-size: 1.1rem; }
+  .arrived-arrow { margin-left: auto; font-size: 1.6rem; color: var(--medical); }
+  h2 { font-size: 1.1rem; margin: 24px 0 8px; }
+  .kinds { display: grid; gap: 8px; }
+  .kind { padding: 12px; border-radius: var(--radius); border: 2px solid var(--border); background: var(--surface); }
+  .kind.er { border-color: var(--danger); background: var(--danger-soft); }
+  .kind p { margin: 0; font-size: 0.9rem; }
+  .kind-ja { font-size: 1.2rem !important; font-weight: 900; margin-bottom: 2px !important; }
+  .signs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; }
+  .signs div { padding: 8px 10px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
+  .signs dt { font-size: 1.15rem; font-weight: 900; }
+  .signs dd { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .flow { padding-left: 1.4em; font-size: 0.92rem; }
+  .flow li { margin-bottom: 10px; }
+  .flow strong { display: block; }
+  .help { list-style: none; padding: 0; font-size: 0.92rem; }
+  .help li { margin-bottom: 12px; }
+  .tel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; margin-right: 6px; border-radius: var(--radius); background: var(--accent); color: #fff; font-weight: 800; text-decoration: none; }
+  .num { font-weight: 900; font-size: 1.2rem; color: var(--danger); margin-right: 6px; }
+</style>
