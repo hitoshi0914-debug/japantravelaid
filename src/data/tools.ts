@@ -52,6 +52,12 @@ export const tools: (Tile & { langs: readonly Lang[] })[] = [
     hint: { en: 'Tell me my stop, fares', ja: '着いたら教えて・運賃', 'zh-tw': '到站提醒・車資', 'zh-cn': '到站提醒・车费', ko: '도착 알림・요금', de: 'Haltestelle, Fahrpreis', fr: 'Mon arrêt, tarif', it: 'Fermata, tariffa', es: 'Mi parada, tarifa' },
   },
   {
+    id: 'hotel', kind: 'tool', icon: 'shop', tone: 'daily', path: 'hotel/', langs: allLangs(),
+    short: { en: 'Hotel Front Desk', ja: 'ホテルのフロント', 'zh-tw': '飯店櫃台', 'zh-cn': '酒店前台', ko: '호텔 프런트', de: 'Hotelrezeption', fr: 'Réception d’hôtel', it: 'Reception hotel', es: 'Recepción del hotel' },
+    label: { en: 'Show at Hotel Front Desk', ja: 'ホテルのフロントで見せる', 'zh-tw': '給飯店櫃台看', 'zh-cn': '给酒店前台看', ko: '호텔 프런트에서 보여주기', de: 'An der Hotelrezeption zeigen', fr: 'Montrer à la réception', it: 'Mostra alla reception', es: 'Mostrar en recepción' },
+    hint: { en: 'Luggage, towels, no hot water', ja: '荷物・タオル・お湯が出ない', 'zh-tw': '行李・毛巾・沒熱水', 'zh-cn': '行李・毛巾・没热水', ko: '짐・수건・온수 안 나옴', de: 'Gepäck, Handtücher, kein Warmwasser', fr: 'Bagages, serviettes, pas d’eau chaude', it: 'Bagagli, asciugamani, niente acqua calda', es: 'Equipaje, toallas, sin agua caliente' },
+  },
+  {
     id: 'lost', kind: 'tool', icon: 'shield', tone: 'daily', path: 'lost/', langs: allLangs(),
     short: { en: 'Lost or Stolen', ja: '落とし物・盗難', 'zh-tw': '遺失・遭竊', 'zh-cn': '丢失・被盗', ko: '분실・도난', de: 'Verloren / gestohlen', fr: 'Perdu ou volé', it: 'Perso o rubato', es: 'Perdido o robado' },
     label: { en: 'Lost or Stolen', ja: '落とし物・盗難（交番で見せる）', 'zh-tw': '遺失・遭竊（給派出所看）', 'zh-cn': '丢失・被盗（给派出所看）', ko: '분실・도난 (파출소에서 보여주기)', de: 'Verloren oder gestohlen', fr: 'Perdu ou volé', it: 'Perso o rubato', es: 'Perdido o robado' },

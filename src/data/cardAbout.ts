@@ -284,6 +284,40 @@ export const cardAbout: Record<string, CardAbout> = {
       ],
     },
   },
+  hotel: {
+    phrases: [
+      { ja: '荷物を預かってもらえますか？', romaji: 'Nimotsu o azukatte moraemasu ka?', en: 'Can you keep my luggage?' },
+      { ja: 'お湯が出ません', romaji: 'Oyu ga demasen', en: 'There is no hot water.' },
+      { ja: 'タオルをもう一枚ください', romaji: 'Taoru o mō ichimai kudasai', en: 'One more towel, please.' },
+      { ja: 'タクシーを呼んでください', romaji: 'Takushī o yonde kudasai', en: 'Please call a taxi.' },
+    ],
+    en: {
+      when: [
+        'You arrive before check-in or leave after check-out and want the front desk to keep your luggage.',
+        'You want a later check-out, extra towels or a blanket, or no room cleaning today.',
+        'Something in the room is wrong (no hot water, the air conditioner, the toilet, Wi-Fi, a smoky smell) and the staff do not speak much English.',
+      ],
+      tips: [
+        'Write your room number on the card so staff can help you right away.',
+        'Most hotels keep luggage for free on the day of check-in and check-out. Keep the tag they give you.',
+        'Late check-out often costs extra. The card shows their answer, and you can say “no, thank you”.',
+        'The front desk can also call a taxi, help you send luggage to the airport, and tell you where the nearest convenience store or laundry is.',
+      ],
+    },
+    ja: {
+      when: [
+        'チェックイン前に着いた、チェックアウト後も荷物を預けたいとき。',
+        'チェックアウトを遅らせたい、タオルや毛布がほしい、今日は掃除が要らないとき。',
+        'お湯が出ない・エアコン・トイレ・Wi-Fi・たばこの臭いなど部屋の困りごとがあり、スタッフに英語があまり通じないとき。',
+      ],
+      tips: [
+        'カードに部屋番号を書いておくと、すぐに対応してもらえます。',
+        '多くのホテルはチェックイン・チェックアウトの日は無料で荷物を預かってくれます。もらった札はなくさずに。',
+        'レイトチェックアウトは追加料金のことが多いです。答えはカードに出るので、「では結構です」も伝えられます。',
+        'フロントではタクシーを呼ぶ、空港へ荷物を送る、近くのコンビニやコインランドリーを教えてもらうこともできます。',
+      ],
+    },
+  },
   bus: {
     phrases: [
       { ja: '〇〇に着いたら教えてください', romaji: '... ni tsuitara oshiete kudasai', en: 'Please tell me when we reach ...' },
