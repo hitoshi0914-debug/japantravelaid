@@ -2,6 +2,8 @@
 // サイトのトップ: 緊急帯（レイアウト）＋ 見本カードと3ステップ ＋ ツールの小さなタイル（3列）。ツールが増えたら src/data/tools.ts に足す。
 // 2026-11-18 ユーザーのデザイン改善: 最初の画面にカードの見本、ボタンは「カードを使ってみる」1つ、全項目が1画面に入る3列タイル。
 import { Icon } from '../../components/Icon';
+import { X } from '@lucide/astro';
+import HowtoManga from '../../components/HowtoManga.astro';
 import InstallHint from '../../components/InstallHint.astro';
 import Tile from '../../components/Tile.astro';
 import { guides } from '../../data/guides';
@@ -51,7 +53,8 @@ const groups = [
     <span>{smokeLabel[lang] ?? smokeLabel.en}</span>
     <span aria-hidden="true" class="smoke-arrow">→</span>
   </a>
-  <a class="hero" href={`/${lang}/how-to-use/#manga`} data-ga="hero_howto">
+  {/* 2026-12-20 ユーザー: 見本カードの枠の「How to use」とアイコンを押すと、4コママンガがその場で開く */}
+  <div class="hero" data-manga-open>
     <div class="sample" aria-hidden="true">
       <p class="sample-ja" lang="ja">頭が<br />痛いです</p>
       <p class="sample-tr">{t.sample}</p>
@@ -59,8 +62,19 @@ const groups = [
     <ol class="steps">
       {t.steps.map((s, i) => <li><span class="num">{i + 1}</span>{s}</li>)}
     </ol>
-    <span class="hero-more">{t.more} ›</span>
-  </a>
+    <button type="button" class="hero-more" data-manga-open data-ga="hero_howto"><Icon name="book" size={18} /> How to use</button>
+  </div>
+  <dialog class="manga-dialog" id="manga-dialog" aria-label="How to use">
+    <button type="button" class="manga-close" data-manga-close aria-label="Close"><X size={22} /></button>
+    <HowtoManga lang={lang} lazy />
+    <a class="cta" href={`/${lang}/medicine/pharmacist/`} data-ga="manga_try_card">{t.cta} →</a>
+  </dialog>
+  <script>
+    const dlg = document.getElementById('manga-dialog') as HTMLDialogElement | null;
+    document.querySelectorAll('[data-manga-open]').forEach((el) => el.addEventListener('click', (e) => { e.stopPropagation(); dlg?.showModal(); }));
+    dlg?.querySelector('[data-manga-close]')?.addEventListener('click', () => dlg.close());
+    dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  </script>
   <a class="cta" href={`/${lang}/medicine/pharmacist/`} data-ga="hero_try_card">{t.cta} →</a>
   <InstallHint lang={lang} />
   {groups.map((g) => (
@@ -89,7 +103,11 @@ const groups = [
   .smoke-link img { flex: none; }
   .smoke-arrow { margin-left: auto; color: var(--daily); }
   .hero { position: relative; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: var(--text); text-decoration: none; padding: 12px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
-  .hero-more { flex-basis: 100%; text-align: right; font-size: 0.85rem; font-weight: 700; color: var(--accent); text-decoration: underline; }
+  .hero { cursor: pointer; }
+  .hero-more { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 44px; padding: 0 16px; border: 2px solid var(--accent); border-radius: 999px; background: #fff; color: var(--accent); font: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
+  .manga-dialog { width: min(560px, 94vw); max-height: 92vh; padding: 16px 14px 18px; border: 0; border-radius: 16px; background: var(--bg, #f5f6f8); }
+  .manga-dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+  .manga-close { position: sticky; top: 0; z-index: 1; margin: 0 0 -44px auto; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.2); cursor: pointer; }
   .sample { flex: 0 0 42%; display: flex; flex-direction: column; justify-content: center; min-height: 132px; padding: 10px 8px; border: 3px solid var(--accent); border-radius: 14px; background: #fff; color: #000; text-align: center; }
   .sample-ja { margin: 0; font-size: 1.75rem; font-weight: 900; line-height: 1.25; }
   .sample-tr { margin: 8px 0 0; font-size: 0.75rem; color: var(--muted); }
