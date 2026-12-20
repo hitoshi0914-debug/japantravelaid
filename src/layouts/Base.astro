@@ -90,7 +90,7 @@ const robotsNoindex = noindex || !searchLangs(path).includes(lang);
       {/* 119・#7119 はページの下に（2026-12-20 ユーザー「トップにあるのは危険、すべてのページから動かそう」: 上部だと誤タップしやすい） */}
       <EmergencyBar lang={lang} />
       {/* 指差しカード（薬剤師・美容院・飲食店・タクシー・駅・バス）の画面には寄付を出さない（店頭で困っている最中なので）。about は本文に置くので重ねない。 */}
-      {!['medicine/pharmacist/', 'medicine/hospital/', 'salon/', 'allergy/', 'taxi/', 'train/', 'bus/', 'about/'].includes(path) && <Donate lang={lang} />}
+      {!['medicine/pharmacist/', 'medicine/hospital/', 'lost/', 'salon/', 'allergy/', 'taxi/', 'train/', 'bus/', 'about/'].includes(path) && <Donate lang={lang} />}
       <StoreBadges lang={lang} />
     </div>
     <footer class="container site-footer">
