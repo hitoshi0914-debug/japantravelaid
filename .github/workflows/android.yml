@@ -1,16 +1,24 @@
 # Android アプリ（Capacitor）をビルドして、試し用の APK を Actions の「Artifacts」に置く。
 # スマホで Actions > Android app > いちばん上の実行 > Artifacts の japan-travel-aid-debug をダウンロードして入れられる。
-# ストア提出用（署名した AAB）は Google Play の登録が済んでから足す。
+# 手動実行で「publish」にチェックすると、作った AAB を Google Play の製品版に出して審査に送る。
 name: Android app
 
 on:
   pull_request:
     paths: ['android/**', 'capacitor.config.ts', 'package.json', 'package-lock.json', '.github/workflows/android.yml']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Google Play の製品版に出して審査に送る'
+        type: boolean
+        default: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,3 +56,33 @@ jobs:
           name: japan-travel-aid-release
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: ignore
+      # publish にチェックして実行したときだけ、Google Play の製品版へ出して審査に送る。
+      # 鍵ファイルは使わない（GitHub の OIDC → Google Cloud プロジェクト japantravelaid-play の
+      # Workload Identity → サービス アカウント play-upload。Play Console でこのアプリのリリース権限だけを持つ）。
+      - name: Google Cloud auth
+        if: inputs.publish
+        id: gauth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/41320567888/locations/global/workloadIdentityPools/github/providers/github-actions
+          service_account: play-upload@japantravelaid-play.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+      - name: Publish to Google Play (production)
+        if: inputs.publish
+        env:
+          TOKEN: ${{ steps.gauth.outputs.access_token }}
+          VERSION_CODE: ${{ github.run_number }}
+          PKG: com.yamaguchi.japantravelaid
+        run: |
+          set -euo pipefail
+          API=https://androidpublisher.googleapis.com/androidpublisher/v3/applications/$PKG
+          AUTH="Authorization: Bearer $TOKEN"
+          EDIT=$(curl -sfS -X POST -H "$AUTH" "$API/edits" | jq -r .id)
+          curl -sfS -X POST -H "$AUTH" -H 'Content-Type: application/octet-stream' \
+            --data-binary @android/app/build/outputs/bundle/release/app-release.aab \
+            "https://androidpublisher.googleapis.com/upload/androidpublisher/v3/applications/$PKG/edits/$EDIT/bundles?uploadType=media" | jq -c .
+          jq -n --arg v "$VERSION_CODE" '{track:"production",releases:[{versionCodes:[$v],status:"completed"}]}' \
+            | curl -sfS -X PUT -H "$AUTH" -H 'Content-Type: application/json' --data-binary @- "$API/edits/$EDIT/tracks/production" | jq -c .
+          curl -sS -X POST -H "$AUTH" "$API/edits/$EDIT:commit" | tee commit.json | jq -c .
+          jq -e .id commit.json > /dev/null
