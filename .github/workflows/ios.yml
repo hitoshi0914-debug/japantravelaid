@@ -1,0 +1,83 @@
+# iPhone アプリ（Capacitor）をビルドする。Mac がなくても GitHub の Mac で作れる（公開リポジトリなので無料）。
+# - プルリクエスト: 署名なしでシミュレーター用にビルドして、壊れていないかだけ確かめる。
+# - TestFlight へ送る: claude/ のブランチで ios-build.txt を書き換えて push する（または Actions の「Run workflow」）。
+#   アーカイブ → App Store Connect へアップロード → TestFlight に出る。審査への提出は App Store Connect で手で行う。
+# 署名: App Store Connect の API キー（チーム キー「eas」、Admin）で Xcode の自動署名を使う（証明書・プロファイルは Apple 側で管理）。
+# キーの中身（.p8）は Secrets の ASC_API_KEY_P8 にだけ置く。キー ID・発行者 ID は秘密ではないので下に書く。
+# 先に App Store Connect に同じバンドル ID（com.yamaguchi.japantravelaid）のアプリを作っておく。
+name: iOS app
+
+on:
+  pull_request:
+    paths: ['ios/**', 'capacitor.config.ts', 'package.json', 'package-lock.json', 'scripts/app/**', '.github/workflows/ios.yml']
+  push:
+    branches: ['claude/**']
+    paths: ['ios-build.txt']
+  workflow_dispatch:
+
+env:
+  ASC_KEY_ID: 4K3ASX685A
+  ASC_ISSUER_ID: 3af01eef-eb2d-4345-ae38-613eecffc830
+  TEAM_ID: P45693Q633
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # App Store への提出は最新の Xcode（最新の iOS SDK）が必要。
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: npm ci
+      # サイトを iPhone アプリ用（広告・寄付・GA・喫煙所なし）にビルドして ios/ に写す。
+      - run: npm run build:ios
+
+      - name: Build for simulator (check only)
+        if: github.event_name == 'pull_request'
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -n 40
+          exit ${PIPESTATUS[0]}
+
+      - name: Archive and upload to App Store Connect (TestFlight)
+        if: github.event_name != 'pull_request'
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ASC_API_KEY_P8" ]; then echo "Secrets の ASC_API_KEY_P8 がありません"; exit 1; fi
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s\n' "$ASC_API_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            "${AUTH[@]}" archive | tail -n 60
+
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          EOF
+
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            "${AUTH[@]}" | tail -n 60
+          rm -f "$KEY"
+          echo "アップロードしました（ビルド番号 $BUILD_NUMBER）。App Store Connect の TestFlight に数分〜30分で出ます。"
