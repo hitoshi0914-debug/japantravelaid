@@ -22,7 +22,8 @@ env:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # arm64 の Mac が混んで始まらないことが多いので Intel の Mac を使う
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
