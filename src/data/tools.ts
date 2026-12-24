@@ -1,5 +1,6 @@
 import { tiles, type Tile } from './categories';
 import { locales, type Lang } from '../i18n/locales';
+import { isIosApp } from '../site.config';
 
 // サイトのトップ（/en/・/ja/）に並べるツール。新しいツールを足すときはここに1行追加し、
 // src/pages/[lang]/<id>/ にページを作る。langs はそのツールのページを生成する言語。
@@ -11,7 +12,7 @@ function allLangs(): readonly Lang[] {
 // 喫煙所もトップの「飲食・美容・交通」に並べる（2026-11-18 ユーザーのデザイン改善）。
 const card = (id: string) => tiles.find((t) => t.id === id)!;
 
-export const tools: (Tile & { langs: readonly Lang[] })[] = [
+const allTools: (Tile & { langs: readonly Lang[] })[] = [
   // 「探す」（2026-12-20 ユーザー: 喫煙所とドラッグストアは同じ「探す」の分類。今後も増やす）
   { ...card('drugstores'), tone: 'search', langs: allLangs() },
   {
@@ -93,6 +94,9 @@ export const tools: (Tile & { langs: readonly Lang[] })[] = [
     hint: { en: 'Nearest smoking spots', ja: '現在地から近くを探す', 'zh-tw': '附近的吸菸區', 'zh-cn': '附近的吸烟区', ko: '가까운 흡연구역', de: 'Raucherbereiche in der Nähe', fr: 'Espaces fumeurs proches', it: 'Aree fumatori vicine', es: 'Zonas para fumar cercanas' },
   },
 ];
+
+// iPhone アプリには喫煙所を入れない（site.config.ts の isIosApp）。
+export const tools = isIosApp ? allTools.filter((t) => t.id !== 'smoking') : allTools;
 
 
 /** 言語の後ろのパス（例: "medicine/pharmacist/"）のページが生成される言語。 */

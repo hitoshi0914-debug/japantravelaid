@@ -1,0 +1,120 @@
+# iPhone アプリ（Capacitor）をビルドする。Mac がなくても GitHub の Mac で作れる（公開リポジトリなので無料）。
+# - プルリクエスト: 署名なしでシミュレーター用にビルドして、壊れていないかだけ確かめる。
+# - TestFlight へ送る: claude/ のブランチで ios-build.txt を書き換えて push する（または Actions の「Run workflow」）。
+#   アーカイブ → App Store Connect へアップロード → TestFlight に出る。審査への提出は App Store Connect で手で行う。
+# 署名: App Store Connect の API キー（チーム キー「eas」、Admin）で Xcode の自動署名を使う（証明書・プロファイルは Apple 側で管理）。
+# キーの中身（.p8）は Secrets の ASC_API_KEY_P8 にだけ置く。キー ID・発行者 ID は秘密ではないので下に書く。
+# 先に App Store Connect に同じバンドル ID（com.yamaguchi.japantravelaid）のアプリを作っておく。
+name: iOS app
+
+on:
+  pull_request:
+    paths: ['ios/**', 'capacitor.config.ts', 'package.json', 'package-lock.json', 'scripts/app/**', '.github/workflows/ios.yml']
+  push:
+    branches: ['claude/**']
+    paths: ['ios-build.txt']
+  workflow_dispatch:
+
+env:
+  ASC_KEY_ID: 3R7GC7GZ5H
+  ASC_ISSUER_ID: 3af01eef-eb2d-4345-ae38-613eecffc830
+  TEAM_ID: P45693Q633
+
+jobs:
+  build:
+    # arm64 の Mac が混んで始まらないことが多いので Intel の Mac を使う
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # App Store への提出は最新の Xcode（最新の iOS SDK）が必要。
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: npm ci
+      # サイトを iPhone アプリ用（広告・寄付・GA・喫煙所なし）にビルドして ios/ に写す。
+      - run: npm run build:ios
+
+      - name: Build for simulator (check only)
+        if: github.event_name == 'pull_request'
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 40
+          exit ${PIPESTATUS[0]}
+
+      # シミュレーターで起動して、画面が真っ黒・真っ白でないか（ページが表示されたか）を確かめる
+      - name: Launch on simulator and check the screen
+        if: github.event_name == 'pull_request'
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/App.app"
+          ls "$APP/public/index.html"
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl ui "$UDID" appearance dark || true
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" com.yamaguchi.japantravelaid
+          sleep 25
+          xcrun simctl io "$UDID" screenshot --type=bmp "$RUNNER_TEMP/shot.bmp"
+          xcrun simctl spawn "$UDID" log show --last 2m --style compact --predicate 'process == "App"' | grep -iv "fault\|activity" | tail -n 60 || true
+          python3 - "$RUNNER_TEMP/shot.bmp" <<'PY'
+          import struct, sys
+          b = open(sys.argv[1], 'rb').read()
+          off = struct.unpack_from('<I', b, 10)[0]; w, h = struct.unpack_from('<ii', b, 18); bpp = struct.unpack_from('<H', b, 28)[0] // 8
+          px = b[off:]
+          n = 0; tot = 0; colors = set()
+          for i in range(0, len(px) - bpp, bpp * 97):
+              r, g, bl = px[i + 2], px[i + 1], px[i]
+              tot += r + g + bl; n += 1; colors.add((r // 32, g // 32, bl // 32))
+          print(f"::notice title=シミュレーターの画面::{w}x{abs(h)} 平均の明るさ {tot / n / 3:.0f}/255 色の種類 {len(colors)}")
+          if len(colors) < 4:
+              sys.exit("画面がほぼ1色です（真っ黒・真っ白）。ページが表示されていません")
+          PY
+
+      - name: Archive and upload to App Store Connect (TestFlight)
+        if: github.event_name != 'pull_request'
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          if [ -z "$ASC_API_KEY_P8" ]; then echo "Secrets の ASC_API_KEY_P8 がありません"; exit 1; fi
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          # 貼り付けで入った改行コード(CRLF)・空白・1行化を直し、PEM の形に整える（中身は表示しない）
+          BODY=$(printf '%s' "$ASC_API_KEY_P8" | tr -d '\r' | sed -e 's/-----BEGIN PRIVATE KEY-----//' -e 's/-----END PRIVATE KEY-----//' | tr -d ' \n\t')
+          echo "鍵の確認: BEGIN行=$(printf '%s' "$ASC_API_KEY_P8" | grep -c 'BEGIN PRIVATE KEY' || true) END行=$(printf '%s' "$ASC_API_KEY_P8" | grep -c 'END PRIVATE KEY' || true) 本体の長さ=${#BODY}"
+          { echo "-----BEGIN PRIVATE KEY-----"; printf '%s' "$BODY" | fold -w 64; echo; echo "-----END PRIVATE KEY-----"; } > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            archive | tail -n 60
+          # 署名なしで作り、書き出し（-exportArchive）のときに Apple のクラウド署名で配布用に署名する
+          # （自動署名のままアーカイブすると開発用プロファイル＝登録済みの実機が必要になるため）
+
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          EOF
+
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            "${AUTH[@]}" | tail -n 60
+          rm -f "$KEY"
+          echo "アップロードしました（ビルド番号 ${BUILD_NUMBER}）。App Store Connect の TestFlight に数分〜30分で出ます。"

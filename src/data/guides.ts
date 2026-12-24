@@ -3,6 +3,8 @@
 // 書かないこと: 診断・処方・薬の推奨にあたる表現、薬の商品名、「効く」「おすすめ」。病院・薬は「薬剤師に相談」で止める。
 // 公開前にオーナーが内容を確認する（医療の推奨にあたる表現がないか）。
 
+import { isIosApp } from '../site.config';
+
 export interface GuideSection {
   h: string;
   p?: string[];
@@ -23,7 +25,7 @@ export interface Guide {
   medical?: boolean;
 }
 
-export const guides: Guide[] = [
+const allGuides: Guide[] = [
   {
     slug: 'pharmacy-in-japan-english',
     card: 'medicine/pharmacist/',
@@ -617,3 +619,6 @@ export const guides: Guide[] = [
     ],
   },
 ];
+
+// iPhone アプリには喫煙所の地図がないので、地図へつなぐ喫煙のガイドも入れない（site.config.ts の isIosApp）。
+export const guides = isIosApp ? allGuides.filter((g) => !g.card.startsWith('smoking/')) : allGuides;
