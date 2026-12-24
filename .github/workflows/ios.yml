@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
 
 env:
-  ASC_KEY_ID: 4K3ASX685A
+  ASC_KEY_ID: 3R7GC7GZ5H
   ASC_ISSUER_ID: 3af01eef-eb2d-4345-ae38-613eecffc830
   TEAM_ID: P45693Q633
 
