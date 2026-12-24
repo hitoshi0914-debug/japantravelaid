@@ -54,7 +54,7 @@ jobs:
           ls "$APP/public/index.html"
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
           xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
           xcrun simctl ui "$UDID" appearance dark || true
           xcrun simctl install "$UDID" "$APP"
           xcrun simctl launch "$UDID" com.yamaguchi.japantravelaid
@@ -70,7 +70,7 @@ jobs:
           for i in range(0, len(px) - bpp, bpp * 97):
               r, g, bl = px[i + 2], px[i + 1], px[i]
               tot += r + g + bl; n += 1; colors.add((r // 32, g // 32, bl // 32))
-          print(f"画面 {w}x{abs(h)} 平均の明るさ {tot / n / 3:.0f}/255 色の種類 {len(colors)}")
+          print(f"::notice title=シミュレーターの画面::{w}x{abs(h)} 平均の明るさ {tot / n / 3:.0f}/255 色の種類 {len(colors)}")
           if len(colors) < 4:
               sys.exit("画面がほぼ1色です（真っ黒・真っ白）。ページが表示されていません")
           PY
