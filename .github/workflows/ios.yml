@@ -87,4 +87,4 @@ jobs:
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
             "${AUTH[@]}" | tail -n 60
           rm -f "$KEY"
-          echo "アップロードしました（ビルド番号 $BUILD_NUMBER）。App Store Connect の TestFlight に数分〜30分で出ます。"
+          echo "アップロードしました（ビルド番号 ${BUILD_NUMBER}）。App Store Connect の TestFlight に数分〜30分で出ます。"
