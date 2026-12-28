@@ -99,8 +99,10 @@ export const tools: (Tile & { langs: readonly Lang[] })[] = [
 // Google に登録する言語（それ以外の言語のページは残したまま noindex・サイトマップ外・hreflang なし）。
 // 2026-12-20 ユーザー決定「言語を一時的に減らす」: Search Console で検索から来ていたのは英語・日本語と、
 // 繁体字中国語（台湾・香港の旅行者）の喫煙所ページだけだったので、そこだけ残す。AdSense に通ったら戻すか見直す。
+// 2026-12-28 韓国語の喫煙所ページも残す（外したあとも /ko/smoking/ のクリックが週1→7と伸びていたため。オーナー承認）。
+const SMOKING_EXTRA_LANGS: readonly Lang[] = ['zh-tw', 'ko'];
 export function searchLangs(path: string): readonly Lang[] {
-  const langs = langsForPath(path).filter((l) => l === 'en' || l === 'ja' || (l === 'zh-tw' && path.startsWith('smoking/')));
+  const langs = langsForPath(path).filter((l) => l === 'en' || l === 'ja' || (SMOKING_EXTRA_LANGS.includes(l) && path.startsWith('smoking/')));
   return langs;
 }
 

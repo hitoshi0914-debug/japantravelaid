@@ -8,6 +8,7 @@ import Base from '../../../layouts/Base.astro';
 import { areaName, cityName, contributionCounts, localized, spotLang, MIN_INDEXABLE_SPOTS, rankFor, reportUrl, routeUrl, type Spot } from '../../../lib/smoking';
 import { loadSpots, spotAreas } from '../../../lib/smokingData';
 import { areaGuides } from '../../../data/areaGuides';
+import { airportGuides } from '../../../data/airportGuides';
 
 export function getStaticPaths() {
   return langPaths().flatMap(({ params }) =>
@@ -21,7 +22,7 @@ const name = areaName(area, lang);
 const updated = loadSpots().generated_at.slice(0, 10);
 // 投稿者のランクは全国の投稿数で決める
 const counts = contributionCounts(loadSpots().spots);
-// 件数が少ない地域は noindex。言語ごとの noindex は Base が searchLangs で決める（en・ja・zh-tw）
+// 件数が少ない地域は noindex。言語ごとの noindex は Base が searchLangs で決める（en・ja・zh-tw・ko）
 const indexable = spots.length >= MIN_INDEXABLE_SPOTS;
 
 const n = spots.length;
@@ -30,6 +31,10 @@ const guide = lang === 'en' || lang === 'ja' ? areaGuides[area.slug] : undefined
 const G = guide?.[lang as 'en' | 'ja'];
 const GL = lang === 'ja' ? { h: `${area.city}で吸う前に`, checked: '確認日', src: '出典' } : { h: `Before you smoke in ${name}`, checked: 'Checked', src: 'Sources' };
 const city = cityName(area, lang);
+// 空港のある地域だけ「ターミナル別の喫煙所」（en・ja・ko・zh-tw）
+const airport = airportGuides[area.slug];
+const A = airport && (lang === 'en' || lang === 'ja' || lang === 'ko' || lang === 'zh-tw') ? airport.text[lang] : undefined;
+const AL = ({ en: { checked: 'Checked', src: 'Sources' }, ja: { checked: '確認日', src: '出典' }, ko: { checked: '확인일', src: '출처' }, 'zh-tw': { checked: '確認日期', src: '資料來源' } } as Record<string, { checked: string; src: string }>)[lang];
 const L = {
   en: {
     sortNear: 'Sort this list by distance from me', walk: '{n} min walk', far: 'You are far from this area. The map shows smoking areas near you.', geoError: 'Couldn’t get your location. Please allow location access, or use the map.',
@@ -173,6 +178,18 @@ const spotName = (s: Spot) => localized(s.name, spotLang(lang)) ?? L.unnamed;
     </section>
   )}
 
+  {airport && A && (
+    <section class="guide airport">
+      <h2>{A.heading}</h2>
+      <p>{A.intro}</p>
+      {A.terminals.map((t) => <><h3>{t.name}</h3><p>{t.text}</p></>)}
+      <ul>{A.tips.map((x) => <li>{x}</li>)}</ul>
+      <p class="guide-src">
+        {AL?.checked}: {airport.checked} · {AL?.src}: {airport.sources.map((x, i) => <>{i > 0 && ' / '}<a href={x.url} target="_blank" rel="noopener">{x.label}</a></>)}
+      </p>
+    </section>
+  )}
+
   <ol class="spots">
     {spots.map((s) => {
       const report = reportUrl(s.id);
@@ -263,6 +280,7 @@ const spotName = (s: Spot) => localized(s.name, spotLang(lang)) ?? L.unnamed;
   .guide p { margin: 0 0 6px; }
   .guide ul { margin: 0 0 6px; padding-left: 1.2em; }
   .guide li { margin: 0 0 4px; }
+  .guide h3 { margin: 10px 0 2px; font-size: 0.95rem; }
   .guide-src { font-size: 0.75rem; color: var(--muted); }
   .spots { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .spot { padding: 12px 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
