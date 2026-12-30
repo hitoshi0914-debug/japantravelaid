@@ -3,6 +3,11 @@
 
 /** スマホアプリ用のビルド（npm run build:app）。アプリには広告・寄付・ストアボタン・GA を入れない（下の最後で空にする）。 */
 export const isApp = import.meta.env.PUBLIC_APP === '1';
+/**
+ * iPhone アプリ用のビルド（npm run build:ios）。喫煙所（地図・地域ページ・データ・喫煙のガイド）を入れない。
+ * App Store 審査ガイドライン 1.4.3（たばこ）のため、最初の版は喫煙所なしで出す（README の「順番」）。
+ */
+export const isIosApp = isApp && import.meta.env.PUBLIC_APP_IOS === '1';
 
 export const siteConfig = {
   siteName: 'Japan Travel Aid',

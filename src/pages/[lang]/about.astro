@@ -4,7 +4,7 @@ import { langPaths, tr, type Lang } from '../../i18n/locales';
 import { ui } from '../../i18n/ui';
 import Donate from '../../components/Donate.astro';
 import Base from '../../layouts/Base.astro';
-import { siteConfig } from '../../site.config';
+import { isIosApp, siteConfig } from '../../site.config';
 import { Icon } from '../../components/Icon';
 
 export const getStaticPaths = () => langPaths();
@@ -176,8 +176,12 @@ const OP: Partial<Record<Lang, string>> = { en: 'Operated by', ja: '運営', ko:
   {/* 運営者（2026-11-27 ユーザー了承。AdSense の信頼性対策）。メールアドレスは出さない */}
   <p class="operator"><strong>{OP[lang] ?? OP.en}:</strong> 株式会社山口商店 (Yamaguchi Shoten Co., Ltd.), Japan</p>
 
-  <h2>{C.smokingH}</h2>
-  <ul>{C.smoking.map((t) => <li>{t}</li>)}</ul>
+  {!isIosApp && (
+    <>
+      <h2>{C.smokingH}</h2>
+      <ul>{C.smoking.map((t) => <li>{t}</li>)}</ul>
+    </>
+  )}
 
   <h2>{C.medH}</h2>
   <ul>{C.med.map((t) => <li>{t}</li>)}</ul>

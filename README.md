@@ -178,4 +178,7 @@ interface CardState {
 - 試し用の APK: GitHub の Actions > Android app を実行 > Artifacts からダウンロード
 - ストア提出用の AAB: Actions > Android app の Artifacts の `japan-travel-aid-release`。署名のアップロード鍵は GitHub の Secrets の `ANDROID_UPLOAD_KEY`（「パスワード:鍵ファイルの base64」）にだけ置く。Play App Signing を使うので、鍵を失くしても Play Console から再発行できる
 - 順番: Android（喫煙所＋市販薬）を先に出す。iPhone は最初は市販薬・救急だけ（審査ガイドライン 1.4.3 たばこ）で、喫煙所は後のアップデートで足す
+- iPhone（`ios/`）: `npm run build:ios` で喫煙所なし（`site.config.ts` の `isIosApp`、ページとデータは `scripts/app/strip-ios.mjs` で消す）にビルドして `ios/` に写す。ページごとの HTML を開くのは `ios/App/App/AppDelegate.swift` の `PagesRouter`（Android の `PagesWebViewClient` と同じ役目）。iPhone だけ（iPad なし）、広告なし
+- iPhone のビルド: Mac は不要。GitHub の Actions > iOS app（`.github/workflows/ios.yml`）が GitHub の Mac でビルドし、App Store Connect（TestFlight）へアップロードする。動かし方は claude/ のブランチで `ios-build.txt` を書き換えて push するか、Actions の「Run workflow」。署名は App Store Connect の API キー（Secrets の `ASC_API_KEY_P8`）で自動。審査への提出は App Store Connect で行う
+- iPhone のアイコン: `npx @capacitor/assets generate --ios`
 - Google Play は会社名義（組織アカウント、D-U-N-S 番号が必要）。個人名義だと「12人・14日間のクローズドテスト」が公開の条件になる
